@@ -64,6 +64,13 @@ const socialLinks = [
   { label: "GitHub", href: "https://github.com/Iamtoluakin/send-ai", icon: Github },
 ];
 
+const investorDemoActivity: ActivityItem[] = [
+  { id: "demo-buy", kind: "buy", amount: 5000, title: "Purchased", detail: "Demo card • verified" },
+  { id: "demo-in", kind: "in", amount: 2500, title: "From @james", detail: "For the Codex project" },
+  { id: "demo-out", kind: "out", amount: 1800, title: "To @maya", detail: "Claude workspace sprint" },
+  { id: "demo-gift", kind: "gift", amount: 750, title: "Gift from @ruth", detail: "Gemini research session" },
+];
+
 export type ActivityItem = {
   id: string;
   kind: "in" | "out" | "buy" | "gift";
@@ -99,8 +106,12 @@ export function DashboardClient({
   const [requestResult, setRequestResult] = useState<RequestResult | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [requestLoading, setRequestLoading] = useState(false);
+  const [selectedProviderKey, setSelectedProviderKey] = useState<ProviderKey>("openai");
 
-  const balance = initialBalance;
+  const isInvestorDemo = initialBalance === 0 && activity.length === 0;
+  const balance = isInvestorDemo ? 12500 : initialBalance;
+  const displayActivity = isInvestorDemo ? investorDemoActivity : activity;
+  const selectedProvider = aiProviders.find((provider) => provider.key === selectedProviderKey) ?? aiProviders[0];
   const creditsFromPurchase = useMemo(() => dollarsToCredits(buyAmount), [buyAmount]);
 
   function openFlow(nextFlow: Exclude<Flow, null>) {
@@ -218,8 +229,11 @@ export function DashboardClient({
           <header className="flex items-center justify-between">
             <button
               className="flex items-center gap-3 rounded-lg px-1 py-1 text-left transition active:scale-[0.98]"
-              aria-label="Open profile"
-              onClick={() => setTab("profile")}
+              aria-label="Go to signed-in home"
+              onClick={() => {
+                closeFlow();
+                setTab("home");
+              }}
             >
               <LogoMark size="sm" />
               <div>
@@ -252,7 +266,7 @@ export function DashboardClient({
                     </div>
                   </div>
                   <span className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-black text-mint dark:bg-black/5">
-                    Active
+                    {isInvestorDemo ? "Demo" : "Active"}
                   </span>
                 </div>
                 <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-sm dark:border-black/10">
@@ -266,8 +280,12 @@ export function DashboardClient({
                 className="mt-3 flex w-full items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-3 text-left shadow-sm transition active:scale-[0.99] dark:border-white/10 dark:bg-white/10"
               >
                 <span>
-                  <span className="block text-sm font-black">500 {CREDIT_SYMBOL} · $25.00</span>
-                  <span className="block text-xs font-bold text-black/45 dark:text-white/45">View platform exchange values</span>
+                  <span className="block text-sm font-black">
+                    {formatCredits(balance)} {CREDIT_SYMBOL} · ${estimateUsd(balance).toFixed(2)}
+                  </span>
+                  <span className="block text-xs font-bold text-black/45 dark:text-white/45">
+                    {selectedProvider.name}: {formatProviderEquivalent(balance, selectedProvider)}
+                  </span>
                 </span>
                 <ChevronRight size={18} className="text-black/40 dark:text-white/45" />
               </button>
@@ -281,7 +299,7 @@ export function DashboardClient({
 
               <section className="mt-8">
                 <SectionHeader title="Recent Activity" action="View all" onAction={() => setTab("activity")} />
-                <ActivityList activity={activity} compact />
+                <ActivityList activity={displayActivity} compact />
               </section>
             </section>
           )}
@@ -290,7 +308,7 @@ export function DashboardClient({
             <section className="animate-float-in pt-7">
               <PageTitle title="Activity" subtitle="Every sAI credit move, simple and readable." />
               <div className="mt-5">
-                <ActivityList activity={activity} />
+                <ActivityList activity={displayActivity} />
               </div>
             </section>
           )}
@@ -394,7 +412,12 @@ export function DashboardClient({
             recipientEmail={recipientEmail}
             setRecipientEmail={setRecipientEmail}
             providerKey={providerKey}
-            setProviderKey={setProviderKey}
+            setProviderKey={(value) => {
+              setProviderKey(value);
+              setSelectedProviderKey(value);
+            }}
+            selectedProviderKey={selectedProviderKey}
+            setSelectedProviderKey={setSelectedProviderKey}
             note={note}
             setNote={setNote}
             buyAmount={buyAmount}
@@ -554,37 +577,58 @@ function ProviderEstimateList({
   balance,
   compact = false,
   title = "Platform Exchange Value",
+  selectedProviderKey,
+  onSelectProvider,
 }: {
   balance: number;
   compact?: boolean;
   title?: string;
+  selectedProviderKey?: ProviderKey;
+  onSelectProvider?: (value: ProviderKey) => void;
 }) {
   const providers = compact ? supportedProviders.slice(0, 3) : aiProviders;
 
   return (
     <div className="grid gap-2">
       <SectionHeader title={title} />
-      {providers.map((provider) => (
-        <div
-          key={provider.key}
-          className="flex items-center gap-3 rounded-lg border border-black/10 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-white/10"
-        >
-          <ProviderLogo provider={provider} />
-          <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 items-center gap-2">
-              <p className="truncate text-sm font-black">{provider.name}</p>
-              <AvailabilityPill status={provider.availability} />
+      {providers.map((provider) => {
+        const selected = selectedProviderKey === provider.key;
+        return (
+          <button
+            type="button"
+            key={provider.key}
+            onClick={() => onSelectProvider?.(provider.key)}
+            className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left shadow-sm transition active:scale-[0.99] ${
+              selected
+                ? "border-mint bg-mint/10 ring-2 ring-mint/20"
+                : "border-black/10 bg-white dark:border-white/10 dark:bg-white/10"
+            }`}
+          >
+            <ProviderLogo provider={provider} />
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 items-center gap-2">
+                <p className="truncate text-sm font-black">{provider.name}</p>
+                <AvailabilityPill status={provider.availability} />
+              </div>
+              <p className="truncate text-xs font-semibold text-black/50 dark:text-white/50">
+                {formatCredits(balance)} {CREDIT_SYMBOL} ≈ {formatProviderEquivalent(balance, provider)}
+              </p>
+              <p className="truncate text-[10px] font-bold text-black/35 dark:text-white/35">{provider.productSummary}</p>
             </div>
-            <p className="truncate text-xs font-semibold text-black/50 dark:text-white/50">
-              {formatCredits(balance)} {CREDIT_SYMBOL} ≈ {formatProviderEquivalent(balance, provider)}
-            </p>
-            <p className="truncate text-[10px] font-bold text-black/35 dark:text-white/35">{provider.productSummary}</p>
-          </div>
-          <div className="max-w-28 shrink-0 text-right">
-            <p className="text-xs font-black leading-tight text-black/45 dark:text-white/45">{formatProviderExchangeRate(provider)}</p>
-          </div>
-        </div>
-      ))}
+            <div className="flex max-w-28 shrink-0 flex-col items-end gap-1 text-right">
+              <p className="text-xs font-black leading-tight text-black/45 dark:text-white/45">{formatProviderExchangeRate(provider)}</p>
+              {selected ? (
+                <span className="inline-flex items-center gap-1 rounded-md bg-mint px-2 py-1 text-[10px] font-black text-black">
+                  <Check size={11} />
+                  Selected
+                </span>
+              ) : (
+                <ChevronRight size={16} className="text-black/30 dark:text-white/35" />
+              )}
+            </div>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -595,6 +639,8 @@ function BuyFlow({
   buyAmount,
   setBuyAmount,
   creditsFromPurchase,
+  selectedProviderKey,
+  setSelectedProviderKey,
   onClose,
 }: {
   buyStep: BuyStep;
@@ -602,6 +648,8 @@ function BuyFlow({
   buyAmount: number;
   setBuyAmount: (value: number) => void;
   creditsFromPurchase: number;
+  selectedProviderKey: ProviderKey;
+  setSelectedProviderKey: (value: ProviderKey) => void;
   onClose: () => void;
 }) {
   if (buyStep === "amount") {
@@ -662,6 +710,8 @@ function BuyFlow({
           balance={creditsFromPurchase}
           compact
           title="What this can send"
+          selectedProviderKey={selectedProviderKey}
+          onSelectProvider={setSelectedProviderKey}
         />
         <PrimaryButton label="Continue" onClick={() => setBuyStep("review")} icon={<ChevronRight size={19} />} />
       </div>
@@ -785,6 +835,8 @@ function FlowSheet(props: {
   setRecipientEmail: (value: string) => void;
   providerKey: ProviderKey;
   setProviderKey: (value: ProviderKey) => void;
+  selectedProviderKey: ProviderKey;
+  setSelectedProviderKey: (value: ProviderKey) => void;
   note: string;
   setNote: (value: string) => void;
   buyAmount: number;
@@ -814,6 +866,8 @@ function FlowSheet(props: {
     setRecipientEmail,
     providerKey,
     setProviderKey,
+    selectedProviderKey,
+    setSelectedProviderKey,
     note,
     setNote,
     buyAmount,
@@ -870,7 +924,12 @@ function FlowSheet(props: {
               className="h-12 rounded-lg border border-black/10 bg-white px-4 text-sm font-semibold outline-none dark:border-white/10 dark:bg-white/10"
               placeholder="Optional note"
             />
-            <ProviderEstimateList balance={Number(amount || 0)} compact />
+            <ProviderEstimateList
+              balance={Number(amount || 0)}
+              compact
+              selectedProviderKey={selectedProviderKey}
+              onSelectProvider={setSelectedProviderKey}
+            />
             {claimResult ? (
               <div className="rounded-lg border border-mint/30 bg-mint/15 p-4">
                 <h3 className="font-black">Claim created</h3>
@@ -961,6 +1020,8 @@ function FlowSheet(props: {
             buyAmount={buyAmount}
             setBuyAmount={setBuyAmount}
             creditsFromPurchase={creditsFromPurchase}
+            selectedProviderKey={selectedProviderKey}
+            setSelectedProviderKey={setSelectedProviderKey}
             onClose={onClose}
           />
         )}
@@ -968,7 +1029,11 @@ function FlowSheet(props: {
         {flow === "use" && (
           <div className="grid gap-3">
             <WalletMini balance={balance} />
-            <ProviderEstimateList balance={balance} />
+            <ProviderEstimateList
+              balance={balance}
+              selectedProviderKey={selectedProviderKey}
+              onSelectProvider={setSelectedProviderKey}
+            />
             <p className="rounded-lg border border-black/10 bg-white p-3 text-sm font-semibold text-black/55 dark:border-white/10 dark:bg-white/10 dark:text-white/55">
               Provider values are estimates. send -ai does not claim direct redemption or partnerships unless an official integration is available.
             </p>
