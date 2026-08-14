@@ -91,7 +91,7 @@ export default function HomePage() {
             </button>
             <div className="text-center">
               <p className="text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
-              <h1 className="text-xl font-black">Send AI like money.</h1>
+              <h1 className="text-xl font-black">Send AI credit like cash.</h1>
             </div>
             <button
               className="grid size-11 place-items-center rounded-full bg-white shadow-sm transition active:scale-95 dark:bg-white/10"
