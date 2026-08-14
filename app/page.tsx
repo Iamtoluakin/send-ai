@@ -23,6 +23,7 @@ import {
 import { useMemo, useState } from "react";
 import { dollarsToCredits, estimateUsd, formatCredits } from "@/lib/credits";
 import { aiProviders, estimateProviderCredits, type AiProvider } from "@/lib/providers";
+import { LogoMark } from "@/components/LogoMark";
 
 type Flow = "send" | "request" | "buy" | "use" | "receive" | null;
 type Tab = "home" | "activity" | "use" | "profile";
@@ -71,11 +72,11 @@ export default function HomePage() {
         <div className="mx-auto flex min-h-screen w-full max-w-[430px] flex-col px-5 pb-24 pt-5">
           <header className="flex items-center justify-between">
             <button
-              className="grid size-11 place-items-center rounded-full bg-white shadow-sm transition active:scale-95 dark:bg-white/10"
+              className="transition active:scale-95"
               aria-label="Open profile"
               onClick={() => setTab("profile")}
             >
-              <UserRound size={20} />
+              <LogoMark size="sm" />
             </button>
             <div className="text-center">
               <p className="text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
@@ -154,8 +155,8 @@ export default function HomePage() {
 
           {tab === "profile" && (
             <section className="animate-float-in pt-8 text-center">
-              <div className="mx-auto grid size-24 place-items-center rounded-full bg-black text-white dark:bg-white dark:text-black">
-                <Sparkles size={38} />
+              <div className="mx-auto w-fit">
+                <LogoMark size="lg" />
               </div>
               <h2 className="mt-5 text-3xl font-black">@tolu</h2>
               <p className="mt-2 text-black/50 dark:text-white/50">Your send -ai username</p>

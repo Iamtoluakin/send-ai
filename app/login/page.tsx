@@ -1,6 +1,7 @@
-import { ArrowLeft, Mail, Sparkles } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "@/auth";
+import { LogoMark } from "@/components/LogoMark";
 
 async function requestMagicLink(formData: FormData) {
   "use server";
@@ -34,8 +35,8 @@ export default function LoginPage() {
         </Link>
 
         <section className="flex flex-1 flex-col justify-center py-10">
-          <div className="mb-8 grid size-20 place-items-center rounded-[28px] bg-black text-white dark:bg-white dark:text-black">
-            <Sparkles size={34} />
+          <div className="mb-8">
+            <LogoMark size="lg" />
           </div>
           <p className="text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
           <h1 className="mt-3 text-5xl font-black leading-none">Send AI like money.</h1>
