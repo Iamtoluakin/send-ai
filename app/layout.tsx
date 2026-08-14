@@ -3,20 +3,29 @@ import "./globals.css";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.sendaicredits.com";
 
+const shareTitle = "Send AI credits like cash";
+const shareDescription = "Buy one universal AI balance, send credits to friends and family, and use them across supported AI tools.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
     default: "send -ai",
     template: "%s · send -ai",
   },
-  description: "Send sAI like money. Buy one universal sAI balance, send it to people, and use it across supported AI ecosystems.",
+  description: shareDescription,
+  applicationName: "send -ai",
+  icons: {
+    icon: "/icon",
+    shortcut: "/icon",
+    apple: "/icon",
+  },
   alternates: {
-    canonical: "/",
+    canonical: "/login",
   },
   openGraph: {
-    title: "send -ai",
-    description: "Send sAI like money. One sAI balance. Buy it. Send it. Use it.",
-    url: "/",
+    title: shareTitle,
+    description: shareDescription,
+    url: "/login",
     siteName: "send -ai",
     type: "website",
     images: [
@@ -24,14 +33,14 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "send -ai green paper plane logo with Send sAI like money tagline",
+        alt: "send -ai preview showing a green paper plane and AI credits sent like cash",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "send -ai",
-    description: "Send sAI like money. One sAI balance. Buy it. Send it. Use it.",
+    title: shareTitle,
+    description: shareDescription,
     images: ["/twitter-image"],
   },
 };

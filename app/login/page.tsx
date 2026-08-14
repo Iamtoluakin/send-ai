@@ -4,29 +4,32 @@ import { signIn } from "@/auth";
 import type { Metadata } from "next";
 import { LogoMark } from "@/components/LogoMark";
 
+const shareTitle = "Send AI credits like cash";
+const shareDescription = "Create your send -ai wallet, buy universal AI credits, and send them to friends and family in seconds.";
+
 export const metadata: Metadata = {
   title: "Login · send -ai",
-  description: "Sign in to buy, send, request, and use sAI credits.",
+  description: shareDescription,
   alternates: {
     canonical: "/login",
   },
   openGraph: {
-    title: "send -ai",
-    description: "Sign in to buy, send, request, and use sAI credits.",
+    title: shareTitle,
+    description: shareDescription,
     url: "/login",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "send -ai green paper plane logo",
+        alt: "send -ai login preview with green paper plane logo and AI credits message",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "send -ai",
-    description: "Sign in to buy, send, request, and use sAI credits.",
+    title: shareTitle,
+    description: shareDescription,
     images: ["/twitter-image"],
   },
 };
@@ -77,10 +80,18 @@ export default async function LoginPage({
             <LogoMark size="lg" />
           </div>
           <p className="mt-6 text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
-          <h1 className="mt-3 text-4xl font-black leading-none">Send sAI like money.</h1>
-          <p className="mx-auto mt-4 max-w-[320px] text-base font-semibold text-black/50 dark:text-white/50">
-            Create an account or sign in to buy, send, request, and use sAI credits.
+          <h1 className="mt-3 text-4xl font-black leading-none">Send AI credits like cash.</h1>
+          <p className="mx-auto mt-4 max-w-[330px] text-base font-semibold text-black/55 dark:text-white/55">
+            Buy one universal AI balance, send it to friends and family, and use it across supported AI tools.
           </p>
+
+          <div className="mx-auto mt-5 flex w-full max-w-[330px] items-center justify-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-black/40 dark:text-white/40">
+            <span>Buy</span>
+            <span className="size-1.5 rounded-full bg-mint" />
+            <span>Send</span>
+            <span className="size-1.5 rounded-full bg-mint" />
+            <span>Use</span>
+          </div>
 
           <div className="mt-8 grid gap-3 text-left">
             <form action={signInWithGoogle}>
@@ -113,7 +124,7 @@ export default async function LoginPage({
           </div>
 
           <p className="mx-auto mt-5 max-w-[330px] text-xs font-bold text-black/40 dark:text-white/40">
-            New accounts get a username and wallet automatically. Wallet balances still come from the server-side ledger, never the frontend.
+            New accounts get a username and wallet automatically. Balances come from the secure server-side ledger.
           </p>
         </section>
       </div>
