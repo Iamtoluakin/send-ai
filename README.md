@@ -1,29 +1,47 @@
 # send -ai
 
-send -ai is a mobile-first wallet for one universal AI credit.
+send -ai is a mobile-first wallet for one universal sAI credit.
 
 Core promise:
 
-**Send AI like money.**
+**Send sAI like money.**
 
-The product is intentionally simple: buy one AI balance, send it to people, request it from people, then choose where to use it later.
+The product is intentionally simple: buy one sAI balance, send it to people, request it from people, then choose where to use it later.
 
 ```text
-10,000 AI = $100
+$25 = 500 sAI
+$10 = 200 sAI
 ```
 
-The conversion is configurable with `AI_CREDITS_PER_USD`.
+The sAI conversion is configurable with `SAI_CREDITS_PER_USD`.
+
+Standard exchange model:
+
+```text
+500 sAI = $25
+500 sAI = 500 OpenAI credits
+500 sAI = 1 month Claude Pro
+500 sAI = 1 month Google AI Pro
+```
 
 ## Product Model
 
-- Users have one universal `AI` balance.
-- Buy only sells universal AI credits.
-- Send transfers universal AI credits between users.
-- Request asks another user to pay universal AI credits.
+- Users have one universal `sAI` balance.
+- Buy only sells universal sAI credits.
+- Send transfers universal sAI credits between users.
+- Request asks another user to pay universal sAI credits.
 - Use shows supported AI ecosystems and estimated values.
+- Provider claims currently support OpenAI, Anthropic, and Gemini only.
+- GitHub Copilot, Cursor, Perplexity, and Replit remain visible in the app as disabled roadmap providers.
+- Provider claims authorize SendAI to attempt provider-compliant purchase or provisioning on the recipient's behalf.
 - Provider integrations must be clearly marked `Coming Soon` or `Integration Required` until officially supported.
 
 The app should never present OpenAI, Copilot, Claude, Gemini, Cursor, or Perplexity as separate wallet balances.
+
+## Business And Terms Drafts
+
+- [Business plan](./business%20plan.md)
+- [Terms of Service draft](./TERMS_OF_SERVICE.md)
 
 ## Run locally
 
@@ -95,10 +113,30 @@ Only credit wallets from a verified server-side Stripe webhook. The frontend sho
 
 Implemented API routes:
 
-- `POST /api/buy/checkout` creates a Stripe Checkout Session for universal AI credits.
+- `POST /api/buy/checkout` creates a Stripe Checkout Session for universal sAI credits.
 - `POST /api/stripe/webhook` verifies Stripe signatures and credits the wallet ledger after payment.
-- `GET /api/wallet` returns the authenticated user's universal AI balance.
-- `POST /api/send` atomically transfers AI credits to another username.
+- `GET /api/wallet` returns the authenticated user's universal sAI balance.
+- `POST /api/send` atomically transfers sAI credits to another username.
+- `POST /api/claims` reserves sender sAI and creates an email-based provider claim.
+- `GET /api/claims/[token]` returns public-safe claim details for the recipient claim page.
+- `POST /api/claims/[token]/accept` records recipient authorization for provider fulfillment.
+- `POST /api/requests` creates an email-based sAI payment request.
+- `GET /api/requests/[token]` returns public-safe request details for the payer page.
+- `POST /api/requests/[token]/pay` transfers sAI from the signed-in payer wallet to the requester wallet.
+
+Recipient claim page:
+
+```text
+/claim/CLAIM_TOKEN
+```
+
+Payment request page:
+
+```text
+/request/REQUEST_TOKEN
+```
+
+When SMTP is configured, SendAI emails claim and request links. In local development without SMTP, `POST /api/claims` returns `claimUrl` and `POST /api/requests` returns `requestUrl` so testers can open them manually.
 
 Stripe webhook endpoint:
 
@@ -125,7 +163,7 @@ Add these in Vercel Project Settings before deploying the full backend flows:
 - `STRIPE_SECRET_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 - `NEXT_PUBLIC_APP_URL`
-- `AI_CREDITS_PER_USD`
+- `SAI_CREDITS_PER_USD`
 
 ## Important Security Model
 

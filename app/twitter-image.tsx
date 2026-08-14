@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "send -ai: Send AI like money";
+export const alt = "send -ai: Send sAI like money";
 export const size = {
   width: 1200,
   height: 630,
@@ -49,7 +49,7 @@ export default function Image() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ fontSize: 86, fontWeight: 950, lineHeight: 0.95, maxWidth: 920 }}>Send AI like money.</div>
+          <div style={{ fontSize: 86, fontWeight: 950, lineHeight: 0.95, maxWidth: 920 }}>Send sAI like money.</div>
           <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 34, fontWeight: 850, color: "rgba(10,10,10,0.58)" }}>
             <span>Buy it.</span>
             <span>Send it.</span>

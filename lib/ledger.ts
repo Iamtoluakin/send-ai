@@ -39,7 +39,7 @@ export async function createTransfer(input: {
     });
 
     if (senderWallet.balanceCredits < input.amountCredits) {
-      throw new Error("Insufficient AI credits.");
+      throw new Error("Insufficient sAI credits.");
     }
 
     const recipientWallet = await tx.wallet.findUniqueOrThrow({

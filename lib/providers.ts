@@ -1,3 +1,5 @@
+import { CREDIT_SYMBOL, formatCredits } from "@/lib/credits";
+
 export type ProviderKey =
   | "openai"
   | "github"
@@ -24,8 +26,15 @@ export type AiProvider = {
   productSummary: string;
   description: string;
   availability: ProviderAvailability;
-  estimateRate: number;
+  enabled: boolean;
+  creditLabel: string;
   estimateUnit: string;
+  exchange: {
+    baseSaiCredits: number;
+    equivalentQuantity: number;
+    equivalentName: string;
+    kind: "credits" | "monthly_plan";
+  };
 };
 
 export const aiProviders: AiProvider[] = [
@@ -40,34 +49,36 @@ export const aiProviders: AiProvider[] = [
       { key: "api", name: "API", category: "Developer platform" },
     ],
     productSummary: "ChatGPT / Codex / API",
-    description: "Estimated value for OpenAI-supported AI usage",
-    availability: "Integration Required",
-    estimateRate: 1,
-    estimateUnit: "OpenAI-estimated AI",
-  },
-  {
-    key: "github",
-    name: "GitHub Copilot",
-    logo: "GH",
-    accent: "bg-[#24292F] text-white",
-    products: [{ key: "copilot", name: "Copilot", category: "Developer AI" }],
-    productSummary: "Copilot",
-    description: "Estimated value for Copilot usage",
-    availability: "Integration Required",
-    estimateRate: 0.8,
-    estimateUnit: "Copilot-estimated AI",
+    description: "Standard exchange estimate for OpenAI-supported usage",
+    availability: "Available",
+    enabled: true,
+    creditLabel: "OpenAI credits",
+    estimateUnit: "OpenAI credits",
+    exchange: {
+      baseSaiCredits: 500,
+      equivalentQuantity: 500,
+      equivalentName: "OpenAI credits",
+      kind: "credits",
+    },
   },
   {
     key: "anthropic",
-    name: "Claude",
+    name: "Anthropic Claude",
     logo: "CL",
     accent: "bg-[#D4A373] text-black",
     products: [{ key: "claude", name: "Claude", category: "Assistant" }],
     productSummary: "Claude",
-    description: "Estimated value for Claude usage",
-    availability: "Coming Soon",
-    estimateRate: 0.7,
-    estimateUnit: "Claude-estimated AI",
+    description: "Standard exchange estimate for Claude usage",
+    availability: "Available",
+    enabled: true,
+    creditLabel: "Claude Pro",
+    estimateUnit: "Claude Pro",
+    exchange: {
+      baseSaiCredits: 500,
+      equivalentQuantity: 1,
+      equivalentName: "month Claude Pro",
+      kind: "monthly_plan",
+    },
   },
   {
     key: "google",
@@ -76,10 +87,36 @@ export const aiProviders: AiProvider[] = [
     accent: "bg-pool text-black",
     products: [{ key: "gemini", name: "Gemini", category: "Google AI" }],
     productSummary: "Gemini",
-    description: "Estimated value for Gemini usage",
+    description: "Standard exchange estimate for Gemini usage",
+    availability: "Available",
+    enabled: true,
+    creditLabel: "Google AI Pro",
+    estimateUnit: "Google AI Pro",
+    exchange: {
+      baseSaiCredits: 500,
+      equivalentQuantity: 1,
+      equivalentName: "month Google AI Pro",
+      kind: "monthly_plan",
+    },
+  },
+  {
+    key: "github",
+    name: "GitHub Copilot",
+    logo: "GH",
+    accent: "bg-[#24292F] text-white",
+    products: [{ key: "copilot", name: "Copilot", category: "Developer AI" }],
+    productSummary: "Copilot",
+    description: "Standard exchange estimate for Copilot usage",
     availability: "Coming Soon",
-    estimateRate: 0.9,
-    estimateUnit: "Gemini-estimated AI",
+    enabled: false,
+    creditLabel: "Copilot credits",
+    estimateUnit: "Copilot credits",
+    exchange: {
+      baseSaiCredits: 500,
+      equivalentQuantity: 500,
+      equivalentName: "Copilot credits",
+      kind: "credits",
+    },
   },
   {
     key: "cursor",
@@ -88,10 +125,17 @@ export const aiProviders: AiProvider[] = [
     accent: "bg-plum text-white",
     products: [{ key: "cursor-ai", name: "Cursor AI", category: "AI Coding" }],
     productSummary: "Cursor AI",
-    description: "Estimated value for Cursor usage",
+    description: "Standard exchange estimate for Cursor usage",
     availability: "Coming Soon",
-    estimateRate: 0.76,
-    estimateUnit: "Cursor-estimated AI",
+    enabled: false,
+    creditLabel: "Cursor credits",
+    estimateUnit: "Cursor credits",
+    exchange: {
+      baseSaiCredits: 500,
+      equivalentQuantity: 500,
+      equivalentName: "Cursor credits",
+      kind: "credits",
+    },
   },
   {
     key: "perplexity",
@@ -100,10 +144,17 @@ export const aiProviders: AiProvider[] = [
     accent: "bg-mint text-black",
     products: [{ key: "perplexity-ai", name: "Perplexity AI", category: "Research AI" }],
     productSummary: "Perplexity AI",
-    description: "Estimated value for Perplexity usage",
+    description: "Standard exchange estimate for Perplexity usage",
     availability: "Coming Soon",
-    estimateRate: 0.85,
-    estimateUnit: "Perplexity-estimated AI",
+    enabled: false,
+    creditLabel: "Perplexity credits",
+    estimateUnit: "Perplexity credits",
+    exchange: {
+      baseSaiCredits: 500,
+      equivalentQuantity: 500,
+      equivalentName: "Perplexity credits",
+      kind: "credits",
+    },
   },
   {
     key: "replit",
@@ -112,13 +163,51 @@ export const aiProviders: AiProvider[] = [
     accent: "bg-ember text-black",
     products: [{ key: "replit-ai", name: "Replit AI", category: "Build AI" }],
     productSummary: "Replit AI",
-    description: "Estimated value for Replit usage",
+    description: "Standard exchange estimate for Replit usage",
     availability: "Coming Soon",
-    estimateRate: 0.72,
-    estimateUnit: "Replit-estimated AI",
+    enabled: false,
+    creditLabel: "Replit credits",
+    estimateUnit: "Replit credits",
+    exchange: {
+      baseSaiCredits: 500,
+      equivalentQuantity: 500,
+      equivalentName: "Replit credits",
+      kind: "credits",
+    },
   },
 ];
 
-export function estimateProviderCredits(balanceCredits: number, provider: AiProvider) {
-  return Math.round(balanceCredits * provider.estimateRate);
+export const supportedProviders = aiProviders.filter((provider) => provider.enabled);
+
+export function isProviderSupported(providerKey: string) {
+  return aiProviders.some((provider) => provider.key === providerKey && provider.enabled);
+}
+
+export function estimateProviderCredits(saiCredits: number, provider: AiProvider) {
+  const multiplier = saiCredits / provider.exchange.baseSaiCredits;
+  return Math.round(provider.exchange.equivalentQuantity * multiplier);
+}
+
+export function formatProviderEquivalent(saiCredits: number, provider: AiProvider) {
+  const multiplier = saiCredits / provider.exchange.baseSaiCredits;
+
+  if (provider.exchange.kind === "credits") {
+    return `${formatCredits(estimateProviderCredits(saiCredits, provider))} ${provider.exchange.equivalentName}`;
+  }
+
+  if (Number.isInteger(multiplier) && multiplier > 0) {
+    const unit = multiplier === 1
+      ? provider.exchange.equivalentName
+      : provider.exchange.equivalentName.replace("month ", "months ");
+    return `${formatCredits(multiplier)} ${unit}`;
+  }
+
+  return `${Math.round(multiplier * 100)}% of 1 ${provider.exchange.equivalentName}`;
+}
+
+export function formatProviderExchangeRate(provider: AiProvider) {
+  return `${formatCredits(provider.exchange.baseSaiCredits)} ${CREDIT_SYMBOL} = ${formatProviderEquivalent(
+    provider.exchange.baseSaiCredits,
+    provider,
+  )}`;
 }

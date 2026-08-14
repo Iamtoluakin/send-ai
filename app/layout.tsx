@@ -9,13 +9,13 @@ export const metadata: Metadata = {
     default: "send -ai",
     template: "%s · send -ai",
   },
-  description: "Send AI like money. Buy one universal AI balance, send it to people, and use it across supported AI ecosystems.",
+  description: "Send sAI like money. Buy one universal sAI balance, send it to people, and use it across supported AI ecosystems.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "send -ai",
-    description: "Send AI like money. One AI balance. Buy it. Send it. Use it.",
+    description: "Send sAI like money. One sAI balance. Buy it. Send it. Use it.",
     url: "/",
     siteName: "send -ai",
     type: "website",
@@ -24,14 +24,14 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "send -ai green paper plane logo with Send AI like money tagline",
+        alt: "send -ai green paper plane logo with Send sAI like money tagline",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: "send -ai",
-    description: "Send AI like money. One AI balance. Buy it. Send it. Use it.",
+    description: "Send sAI like money. One sAI balance. Buy it. Send it. Use it.",
     images: ["/twitter-image"],
   },
 };

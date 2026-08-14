@@ -5,14 +5,14 @@ import type { Metadata } from "next";
 import { LogoMark } from "@/components/LogoMark";
 
 export const metadata: Metadata = {
-  title: "send -ai",
-  description: "Send AI credits to friends and family.",
+  title: "Login · send -ai",
+  description: "Sign in to buy, send, request, and use sAI credits.",
   alternates: {
     canonical: "/login",
   },
   openGraph: {
     title: "send -ai",
-    description: "Send AI credits to friends and family.",
+    description: "Sign in to buy, send, request, and use sAI credits.",
     url: "/login",
     images: [
       {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "send -ai",
-    description: "Send AI credits to friends and family.",
+    description: "Sign in to buy, send, request, and use sAI credits.",
     images: ["/twitter-image"],
   },
 };
@@ -35,6 +35,7 @@ async function requestMagicLink(formData: FormData) {
   "use server";
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const callbackUrl = String(formData.get("callbackUrl") ?? "/");
 
   if (!email) {
     return;
@@ -42,19 +43,28 @@ async function requestMagicLink(formData: FormData) {
 
   await signIn("nodemailer", {
     email,
-    redirectTo: "/",
+    redirectTo: callbackUrl.startsWith("/") ? callbackUrl : "/",
   });
 }
 
-async function signInWithGoogle() {
+async function signInWithGoogle(formData: FormData) {
   "use server";
 
+  const callbackUrl = String(formData.get("callbackUrl") ?? "/");
+
   await signIn("google", {
-    redirectTo: "/",
+    redirectTo: callbackUrl.startsWith("/") ? callbackUrl : "/",
   });
 }
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ callbackUrl?: string }>;
+}) {
+  const params = await searchParams;
+  const callbackUrl = params?.callbackUrl?.startsWith("/") ? params.callbackUrl : "/";
+
   return (
     <main className="min-h-screen bg-fog px-5 py-5 text-ink dark:bg-[#101113] dark:text-white">
       <div className="mx-auto flex min-h-[calc(100vh-40px)] w-full max-w-[430px] flex-col">
@@ -67,13 +77,14 @@ export default function LoginPage() {
             <LogoMark size="lg" />
           </div>
           <p className="mt-6 text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
-          <h1 className="mt-3 text-4xl font-black leading-none">Send AI credits to friends and family.</h1>
-          <p className="mx-auto mt-4 max-w-[300px] text-base font-semibold text-black/50 dark:text-white/50">
-            One AI balance. Buy it like cash. Send it instantly.
+          <h1 className="mt-3 text-4xl font-black leading-none">Send sAI like money.</h1>
+          <p className="mx-auto mt-4 max-w-[320px] text-base font-semibold text-black/50 dark:text-white/50">
+            Create an account or sign in to buy, send, request, and use sAI credits.
           </p>
 
           <div className="mt-8 grid gap-3 text-left">
             <form action={signInWithGoogle}>
+              <input type="hidden" name="callbackUrl" value={callbackUrl} />
               <button className="flex h-16 w-full items-center justify-center gap-3 rounded-full bg-black text-lg font-black text-white transition active:scale-[0.98] dark:bg-white dark:text-black">
                 <span className="grid size-8 place-items-center rounded-full bg-white text-base font-black text-black dark:bg-black dark:text-white">G</span>
                 Continue with Google
@@ -81,6 +92,7 @@ export default function LoginPage() {
             </form>
 
             <form action={requestMagicLink} className="grid gap-3">
+              <input type="hidden" name="callbackUrl" value={callbackUrl} />
               <label className="rounded-[26px] bg-white px-5 py-4 shadow-sm dark:bg-white/10">
                 <span className="text-xs font-black uppercase tracking-[0.14em] text-black/35 dark:text-white/35">Email</span>
                 <div className="mt-2 flex items-center gap-3">
@@ -100,8 +112,8 @@ export default function LoginPage() {
             </form>
           </div>
 
-          <p className="mx-auto mt-5 max-w-[310px] text-xs font-bold text-black/40 dark:text-white/40">
-            New accounts get a wallet automatically. Balances are protected by the server ledger.
+          <p className="mx-auto mt-5 max-w-[330px] text-xs font-bold text-black/40 dark:text-white/40">
+            New accounts get a username and wallet automatically. Wallet balances still come from the server-side ledger, never the frontend.
           </p>
         </section>
       </div>

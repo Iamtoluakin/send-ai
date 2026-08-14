@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { dollarsToCredits } from "@/lib/credits";
 import { getStripe } from "@/lib/stripe";
 
-const allowedDollarAmounts = new Set([5, 10, 25, 50, 100]);
+const allowedDollarAmounts = new Set([5, 10, 20, 50, 100]);
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -42,8 +42,8 @@ export async function POST(request: Request) {
           currency: "usd",
           unit_amount: dollars * 100,
           product_data: {
-            name: `${amountCredits.toLocaleString("en-US")} send -ai credits`,
-            description: "Universal AI credits for your send -ai wallet",
+            name: `${amountCredits.toLocaleString("en-US")} sAI credits`,
+            description: "Universal sAI credits for your send -ai wallet",
           },
         },
       },
