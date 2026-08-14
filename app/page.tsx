@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { auth, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardClient, type ActivityItem } from "./DashboardClient";
 import LoginPage from "./login/page";
@@ -88,6 +88,12 @@ async function getWalletForUser(userId: string) {
   });
 }
 
+async function signOutAction() {
+  "use server";
+
+  await signOut({ redirectTo: "/" });
+}
+
 export default async function HomePage() {
   const session = await auth();
 
@@ -103,5 +109,5 @@ export default async function HomePage() {
   const username = user?.username ?? user?.email?.split("@")[0] ?? "user";
   const activity = wallet.ledgerEntries.map((entry) => describeLedgerEntry(entry));
 
-  return <DashboardClient initialBalance={wallet.balanceCredits} activity={activity} username={username} />;
+  return <DashboardClient initialBalance={wallet.balanceCredits} activity={activity} username={username} signOutAction={signOutAction} />;
 }

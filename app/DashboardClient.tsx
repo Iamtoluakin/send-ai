@@ -12,6 +12,7 @@ import {
   Globe,
   Home,
   Landmark,
+  LogOut,
   Moon,
   QrCode,
   Send,
@@ -75,10 +76,12 @@ export function DashboardClient({
   initialBalance,
   activity,
   username,
+  signOutAction,
 }: {
   initialBalance: number;
   activity: ActivityItem[];
   username: string;
+  signOutAction: () => Promise<void>;
 }) {
   const [dark, setDark] = useState(false);
   const [tab, setTab] = useState<Tab>("home");
@@ -334,12 +337,12 @@ export function DashboardClient({
                 <h2 className="mt-4 text-3xl font-black">@{username}</h2>
                 <p className="mt-1 text-sm font-semibold text-black/50 dark:text-white/50">Your send -ai username</p>
                 <div className="mt-6 grid gap-2">
-                  <a
-                    href="/login"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-black px-5 font-black text-white transition active:scale-[0.98] dark:bg-white dark:text-black"
-                  >
-                    Sign in
-                  </a>
+                  <form action={signOutAction}>
+                    <button className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black px-5 font-black text-white transition active:scale-[0.98] dark:bg-white dark:text-black">
+                      <LogOut size={18} />
+                      Sign out
+                    </button>
+                  </form>
                   <button
                     onClick={() => openFlow("receive")}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-mint px-5 font-black text-black transition active:scale-[0.98]"
