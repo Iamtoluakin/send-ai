@@ -140,19 +140,13 @@ export default function Image() {
               <PlaneIcon size={25} />
             </div>
           </div>
-          <div style={{ marginTop: 44, fontSize: 52, fontWeight: 980, lineHeight: 0.95 }}>10,000 AI</div>
-          <div style={{ marginTop: 10, fontSize: 25, fontWeight: 850, color: "rgba(7,16,11,0.52)" }}>about $100</div>
-          <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 14 }}>
-            {[
-              ["+ 2,000 AI", "From @James"],
-              ["- 500 AI", "To @Kiki"],
-              ["+ 5,000 AI", "Purchased"],
-            ].map(([amount, label]) => (
-              <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(7,16,11,0.1)", paddingTop: 14 }}>
-                <div style={{ display: "flex", flexDirection: "column" }}>
-                  <div style={{ fontSize: 22, fontWeight: 950 }}>{amount}</div>
-                  <div style={{ marginTop: 4, fontSize: 16, fontWeight: 760, color: "rgba(7,16,11,0.48)" }}>{label}</div>
-                </div>
+          <div style={{ marginTop: 44, fontSize: 45, fontWeight: 980, lineHeight: 0.95 }}>One AI balance</div>
+          <div style={{ marginTop: 10, fontSize: 22, fontWeight: 850, color: "rgba(7,16,11,0.52)" }}>cash-simple credits</div>
+          <div style={{ marginTop: 42, display: "flex", flexDirection: "column", gap: 14 }}>
+            {["Buy AI", "Send to friends", "Use with AI tools"].map((label) => (
+              <div key={label} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: "1px solid rgba(7,16,11,0.1)", paddingTop: 14 }}>
+                <div style={{ width: 22, height: 22, borderRadius: 999, background: "#19DE8A" }} />
+                <div style={{ fontSize: 20, fontWeight: 900 }}>{label}</div>
               </div>
             ))}
           </div>
