@@ -64,7 +64,7 @@ Required Google OAuth variables:
 Google callback URL:
 
 ```text
-https://YOUR_DOMAIN/api/auth/callback/google
+https://www.sendaicredits.com/api/auth/callback/google
 ```
 
 For local development:
@@ -141,7 +141,7 @@ When SMTP is configured, SendAI emails claim and request links. In local develop
 Stripe webhook endpoint:
 
 ```text
-https://YOUR_DOMAIN/api/stripe/webhook
+https://www.sendaicredits.com/api/stripe/webhook
 ```
 
 ## Vercel Environment Variables
