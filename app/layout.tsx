@@ -20,12 +20,12 @@ export const metadata: Metadata = {
     apple: "/icon",
   },
   alternates: {
-    canonical: "/login",
+    canonical: "/",
   },
   openGraph: {
     title: shareTitle,
     description: shareDescription,
-    url: "/login",
+    url: "/",
     siteName: "send -ai",
     type: "website",
     images: [

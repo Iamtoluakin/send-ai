@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardClient, type ActivityItem } from "./DashboardClient";
+import LoginPage from "./login/page";
 
 type WalletForUser = Awaited<ReturnType<typeof getWalletForUser>>;
 type LedgerEntryWithRelations = WalletForUser["ledgerEntries"][number];
@@ -92,7 +92,7 @@ export default async function HomePage() {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/login");
+    return <LoginPage />;
   }
 
   const user = await prisma.user.findUnique({
