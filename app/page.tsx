@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeft,
   ArrowDownLeft,
   ArrowUpRight,
   Bell,
@@ -13,7 +12,6 @@ import {
   Landmark,
   Moon,
   QrCode,
-  RefreshCcw,
   Search,
   Send,
   Sparkles,
@@ -24,10 +22,11 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { dollarsToCredits, estimateUsd, formatCredits } from "@/lib/credits";
-import { aiProviders, getPrimaryProduct, type AiProvider } from "@/lib/providers";
+import { aiProviders, estimateProviderCredits, type AiProvider } from "@/lib/providers";
 
-type Flow = "send" | "request" | "buy" | "redeem" | "receive" | null;
-type Tab = "home" | "activity" | "ai" | "profile";
+type Flow = "send" | "request" | "buy" | "use" | "receive" | null;
+type Tab = "home" | "activity" | "use" | "profile";
+type BuyStep = "amount" | "review" | "success";
 
 const recentActivity = [
   { id: 1, kind: "in", amount: 2000, title: "From @james", detail: "For your Codex project" },
@@ -47,20 +46,16 @@ export default function HomePage() {
   const [person, setPerson] = useState("@james");
   const [note, setNote] = useState("For your Codex project");
   const [buyAmount, setBuyAmount] = useState(25);
-  const [provider, setProvider] = useState("openai");
-  const [buyStep, setBuyStep] = useState<"choose" | "amount" | "review" | "success">("choose");
-  const [providerSearch, setProviderSearch] = useState("");
+  const [buyStep, setBuyStep] = useState<BuyStep>("amount");
   const [confirming, setConfirming] = useState(false);
 
-  const balance = 12500;
+  const balance = 10000;
   const creditsFromPurchase = useMemo(() => dollarsToCredits(buyAmount), [buyAmount]);
-  const selectedProvider = aiProviders.find((item) => item.key === provider) ?? aiProviders[0];
 
   function openFlow(nextFlow: Exclude<Flow, null>) {
     setConfirming(false);
     if (nextFlow === "buy") {
-      setBuyStep("choose");
-      setProviderSearch("");
+      setBuyStep("amount");
     }
     setFlow(nextFlow);
   }
@@ -83,9 +78,7 @@ export default function HomePage() {
               <UserRound size={20} />
             </button>
             <div className="text-center">
-              <p className="text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">
-                SEND -AI
-              </p>
+              <p className="text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
               <h1 className="text-xl font-black">Send AI like money.</h1>
             </div>
             <button
@@ -100,7 +93,7 @@ export default function HomePage() {
           {tab === "home" && (
             <section className="animate-float-in">
               <div className="pt-12 text-center">
-                <p className="mb-3 text-sm font-bold text-black/45 dark:text-white/45">AI balance</p>
+                <p className="mb-3 text-sm font-bold text-black/45 dark:text-white/45">Universal AI balance</p>
                 <div className="relative inline-flex items-center justify-center">
                   <span className="absolute size-40 rounded-full bg-mint/20 blur-xl animate-pulse-ring" />
                   <h2 className="relative text-6xl font-black leading-none tracking-normal">
@@ -110,13 +103,16 @@ export default function HomePage() {
                 <p className="mt-4 text-xl font-bold text-black/45 dark:text-white/45">
                   ≈ ${estimateUsd(balance).toFixed(0)}
                 </p>
+                <p className="mx-auto mt-3 max-w-[280px] text-sm font-semibold text-black/45 dark:text-white/45">
+                  One AI balance. Buy it. Send it. Use it.
+                </p>
               </div>
 
               <div className="mt-10 grid grid-cols-4 gap-3">
                 <ActionButton icon={<Send size={21} />} label="Send" onClick={() => openFlow("send")} primary />
                 <ActionButton icon={<ArrowDownLeft size={22} />} label="Request" onClick={() => openFlow("request")} />
                 <ActionButton icon={<Landmark size={21} />} label="Buy" onClick={() => openFlow("buy")} />
-                <ActionButton icon={<RefreshCcw size={21} />} label="Redeem" onClick={() => openFlow("redeem")} />
+                <ActionButton icon={<Sparkles size={21} />} label="Use" onClick={() => openFlow("use")} />
               </div>
 
               <section className="mt-10">
@@ -134,44 +130,20 @@ export default function HomePage() {
           {tab === "activity" && (
             <section className="animate-float-in pt-8">
               <h2 className="text-3xl font-black">Activity</h2>
-              <p className="mt-1 text-black/50 dark:text-white/50">Every token move, simple and readable.</p>
+              <p className="mt-1 text-black/50 dark:text-white/50">Every AI credit move, simple and readable.</p>
               <div className="mt-7">
                 <ActivityList />
               </div>
             </section>
           )}
 
-          {tab === "ai" && (
+          {tab === "use" && (
             <section className="animate-float-in pt-8">
-              <h2 className="text-3xl font-black">Your AI</h2>
-              <p className="mt-1 text-black/50 dark:text-white/50">Choose your AI. Buy credits. Send them anywhere send -ai supports.</p>
-              <div className="mt-7 rounded-[30px] bg-white p-5 shadow-sm dark:bg-white/10">
-                <p className="text-sm font-bold text-black/45 dark:text-white/45">Total AI Value</p>
-                <p className="mt-1 text-4xl font-black">$175.00</p>
-              </div>
-              <div className="mt-7 grid gap-3">
-                {aiProviders.filter((item) => item.balanceCredits > 0).map((item) => (
-                  <button
-                    key={item.key}
-                    className="flex items-center justify-between rounded-[28px] bg-white p-5 text-left shadow-sm transition active:scale-[0.99] dark:bg-white/10"
-                    onClick={() => {
-                      setProvider(item.key);
-                      openFlow("buy");
-                      setBuyStep("amount");
-                    }}
-                  >
-                    <div className="flex items-center gap-4">
-                      <ProviderLogo provider={item} />
-                      <div>
-                        <p className="text-lg font-black">{item.products.length === 1 ? item.productSummary : item.name}</p>
-                        <p className="mt-1 text-sm text-black/45 dark:text-white/45">
-                          {formatCredits(item.balanceCredits)} AI · ${estimateUsd(item.balanceCredits).toFixed(2)}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight size={20} />
-                  </button>
-                ))}
+              <h2 className="text-3xl font-black">Use AI</h2>
+              <p className="mt-1 text-black/50 dark:text-white/50">Your single AI balance, shown as provider estimates.</p>
+              <WalletValue balance={balance} />
+              <div className="mt-5">
+                <ProviderEstimateList balance={balance} />
               </div>
             </section>
           )}
@@ -206,7 +178,7 @@ export default function HomePage() {
           <div className="grid grid-cols-4 rounded-[30px] bg-white/90 p-2 shadow-soft backdrop-blur dark:bg-[#202226]/90">
             <NavButton icon={<Home size={20} />} label="Home" active={tab === "home"} onClick={() => setTab("home")} />
             <NavButton icon={<Bell size={20} />} label="Activity" active={tab === "activity"} onClick={() => setTab("activity")} />
-            <NavButton icon={<Sparkles size={20} />} label="AI" active={tab === "ai"} onClick={() => setTab("ai")} />
+            <NavButton icon={<Sparkles size={20} />} label="Use" active={tab === "use"} onClick={() => setTab("use")} />
             <NavButton icon={<UserRound size={20} />} label="Profile" active={tab === "profile"} onClick={() => setTab("profile")} />
           </div>
         </nav>
@@ -222,14 +194,10 @@ export default function HomePage() {
             setNote={setNote}
             buyAmount={buyAmount}
             setBuyAmount={setBuyAmount}
-            creditsFromPurchase={creditsFromPurchase}
-            provider={provider}
-            setProvider={setProvider}
-            selectedProvider={selectedProvider}
             buyStep={buyStep}
             setBuyStep={setBuyStep}
-            providerSearch={providerSearch}
-            setProviderSearch={setProviderSearch}
+            creditsFromPurchase={creditsFromPurchase}
+            balance={balance}
             confirming={confirming}
             setConfirming={setConfirming}
             onClose={closeFlow}
@@ -288,6 +256,21 @@ function NavButton({
   );
 }
 
+function WalletValue({ balance }: { balance: number }) {
+  return (
+    <div className="mt-7 rounded-[30px] bg-white p-5 shadow-sm dark:bg-white/10">
+      <p className="text-sm font-bold text-black/45 dark:text-white/45">Wallet</p>
+      <div className="mt-2 flex items-end justify-between gap-4">
+        <div>
+          <p className="text-4xl font-black">{formatCredits(balance)} AI</p>
+          <p className="mt-1 font-bold text-black/45 dark:text-white/45">≈ ${estimateUsd(balance).toFixed(2)}</p>
+        </div>
+        <span className="rounded-full bg-mint/20 px-3 py-1.5 text-xs font-black text-mint">Universal</span>
+      </div>
+    </div>
+  );
+}
+
 function ProviderLogo({ provider }: { provider: AiProvider }) {
   return (
     <span className={`grid size-12 shrink-0 place-items-center rounded-2xl text-sm font-black ${provider.accent}`}>
@@ -309,105 +292,60 @@ function AvailabilityPill({ status }: { status: AiProvider["availability"] }) {
   );
 }
 
+function ProviderEstimateList({ balance, compact = false }: { balance: number; compact?: boolean }) {
+  const providers = compact ? aiProviders.slice(0, 3) : aiProviders;
+
+  return (
+    <div className="grid gap-3">
+      <p className="px-1 text-xs font-black uppercase tracking-[0.16em] text-black/35 dark:text-white/35">Estimated provider value</p>
+      {providers.map((provider) => (
+        <div key={provider.key} className="flex items-center gap-4 rounded-[26px] bg-white p-4 shadow-sm dark:bg-white/10">
+          <ProviderLogo provider={provider} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <p className="truncate font-black">{provider.name}</p>
+              <AvailabilityPill status={provider.availability} />
+            </div>
+            <p className="truncate text-sm font-semibold text-black/45 dark:text-white/45">{provider.productSummary}</p>
+            <p className="truncate text-xs font-bold text-black/35 dark:text-white/35">Estimate only · {provider.description}</p>
+          </div>
+          <div className="text-right">
+            <p className="font-black">{formatCredits(estimateProviderCredits(balance, provider))}</p>
+            <p className="text-xs font-bold text-black/35 dark:text-white/35">{provider.estimateUnit}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function BuyFlow({
   buyStep,
   setBuyStep,
-  provider,
-  setProvider,
-  selectedProvider,
-  providerSearch,
-  setProviderSearch,
   buyAmount,
   setBuyAmount,
   creditsFromPurchase,
   onClose,
 }: {
-  buyStep: "choose" | "amount" | "review" | "success";
-  setBuyStep: (value: "choose" | "amount" | "review" | "success") => void;
-  provider: string;
-  setProvider: (value: string) => void;
-  selectedProvider: AiProvider;
-  providerSearch: string;
-  setProviderSearch: (value: string) => void;
+  buyStep: BuyStep;
+  setBuyStep: (value: BuyStep) => void;
   buyAmount: number;
   setBuyAmount: (value: number) => void;
   creditsFromPurchase: number;
   onClose: () => void;
 }) {
-  const filteredProviders = aiProviders.filter((item) => {
-    const haystack = `${item.name} ${item.productSummary} ${item.description}`.toLowerCase();
-    return haystack.includes(providerSearch.toLowerCase());
-  });
-  const primaryProduct = getPrimaryProduct(selectedProvider);
-
-  if (buyStep === "choose") {
-    return (
-      <div className="grid gap-4">
-        <label className="flex h-14 items-center gap-3 rounded-[22px] bg-white px-4 dark:bg-white/10">
-          <Search size={18} className="text-black/40 dark:text-white/40" />
-          <input
-            value={providerSearch}
-            onChange={(event) => setProviderSearch(event.target.value)}
-            className="min-w-0 flex-1 border-0 bg-transparent font-semibold outline-none placeholder:text-black/35 dark:placeholder:text-white/35"
-            placeholder="Search AI providers..."
-          />
-        </label>
-        <div className="max-h-[58vh] overflow-y-auto pr-1">
-          <div className="grid gap-3">
-            {filteredProviders.map((item) => (
-              <button
-                key={item.key}
-                onClick={() => {
-                  setProvider(item.key);
-                  setBuyStep("amount");
-                }}
-                className="flex items-center gap-4 rounded-[26px] bg-white p-4 text-left shadow-sm transition active:scale-[0.99] dark:bg-white/10"
-              >
-                <ProviderLogo provider={item} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="truncate text-lg font-black">{item.products.length === 1 ? item.productSummary : item.name}</p>
-                    <AvailabilityPill status={item.availability} />
-                  </div>
-                  <p className="truncate text-sm font-bold text-black/55 dark:text-white/60">{item.productSummary}</p>
-                  <p className="truncate text-sm text-black/45 dark:text-white/45">{item.description}</p>
-                  <p className="mt-1 text-xs font-bold text-black/35 dark:text-white/35">
-                    Balance {formatCredits(item.balanceCredits)} AI
-                  </p>
-                </div>
-                <ChevronRight size={20} className="shrink-0 text-black/35 dark:text-white/35" />
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   if (buyStep === "amount") {
     return (
       <div className="grid gap-4">
-        <button
-          className="flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-black dark:bg-white/10"
-          onClick={() => setBuyStep("choose")}
-        >
-          <ArrowLeft size={16} />
-          Choose AI
-        </button>
         <div className="rounded-[28px] bg-white p-5 dark:bg-white/10">
           <div className="flex items-center gap-4">
-            <ProviderLogo provider={selectedProvider} />
-            <div>
-              <h3 className="text-2xl font-black">{selectedProvider.products.length === 1 ? primaryProduct.name : selectedProvider.name}</h3>
-              <p className="font-bold text-black/45 dark:text-white/45">Buy {primaryProduct.name} AI Credits</p>
+            <div className="grid size-14 place-items-center rounded-2xl bg-black text-white dark:bg-white dark:text-black">
+              <Sparkles size={26} />
             </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {selectedProvider.products.map((product) => (
-              <span key={product.key} className="rounded-full bg-black/5 px-3 py-1.5 text-xs font-black dark:bg-white/10">
-                {product.name}
-              </span>
-            ))}
+            <div>
+              <h3 className="text-2xl font-black">Buy universal AI</h3>
+              <p className="font-bold text-black/45 dark:text-white/45">100 AI = $1</p>
+            </div>
           </div>
         </div>
         <div className="grid grid-cols-3 gap-3">
@@ -430,10 +368,10 @@ function BuyFlow({
           </button>
         </div>
         <div className="rounded-[26px] bg-white p-5 dark:bg-white/10">
-          <p className="text-sm font-bold text-black/45 dark:text-white/45">Estimated AI Credit Value</p>
-          <p className="mt-1 text-4xl font-black">{formatCredits(creditsFromPurchase)} send -ai credits</p>
+          <p className="text-sm font-bold text-black/45 dark:text-white/45">You get</p>
+          <p className="mt-1 text-4xl font-black">{formatCredits(creditsFromPurchase)} AI</p>
           <p className="mt-2 text-sm text-black/45 dark:text-white/45">
-            External provider fulfillment is marked {selectedProvider.availability.toLowerCase()} until official integration support exists.
+            Universal send -ai credits. Wallet credits after verified server-side payment.
           </p>
         </div>
         <PrimaryButton label="Continue" onClick={() => setBuyStep("review")} icon={<ChevronRight size={20} />} />
@@ -444,19 +382,11 @@ function BuyFlow({
   if (buyStep === "review") {
     return (
       <div className="grid gap-4">
-        <button
-          className="flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-black dark:bg-white/10"
-          onClick={() => setBuyStep("amount")}
-        >
-          <ArrowLeft size={16} />
-          Amount
-        </button>
         <div className="rounded-[28px] bg-white p-5 dark:bg-white/10">
           <h3 className="text-2xl font-black">Review Purchase</h3>
-          <p className="mt-1 font-bold text-black/45 dark:text-white/45">
-            {selectedProvider.products.length === 1 ? primaryProduct.name : selectedProvider.name} AI Credits
-          </p>
+          <p className="mt-1 font-bold text-black/45 dark:text-white/45">Universal AI credits</p>
           <ReviewRow label="Purchase amount" value={`$${buyAmount.toFixed(2)}`} />
+          <ReviewRow label="AI credits" value={`${formatCredits(creditsFromPurchase)} AI`} />
           <ReviewRow label="Payment method" value="•••• 4242" />
           <ReviewRow label="Fees" value="$0.00" />
           <div className="mt-4 border-t border-black/10 pt-4 dark:border-white/10">
@@ -464,7 +394,7 @@ function BuyFlow({
           </div>
         </div>
         <p className="rounded-[22px] bg-white p-4 text-sm font-semibold text-black/55 dark:bg-white/10 dark:text-white/55">
-          send -ai credits are added only after Stripe confirms payment on the server.
+          AI credits are added only after Stripe confirms payment on the server.
         </p>
         <PrimaryButton label="Buy Now" onClick={() => setBuyStep("success")} icon={<CreditCard size={20} />} />
       </div>
@@ -476,9 +406,9 @@ function BuyFlow({
       <div className="mx-auto grid size-20 place-items-center rounded-full bg-mint text-black">
         <Check size={36} />
       </div>
-      <h3 className="mt-5 text-3xl font-black">{primaryProduct.name} AI purchased</h3>
+      <h3 className="mt-5 text-3xl font-black">AI purchased</h3>
       <p className="mt-2 text-black/50 dark:text-white/50">
-        {formatCredits(creditsFromPurchase)} send -ai credits will appear after verified payment confirmation.
+        {formatCredits(creditsFromPurchase)} universal AI credits will appear after verified payment confirmation.
       </p>
       <div className="mt-7 grid gap-3">
         <PrimaryButton label="Send AI" onClick={onClose} icon={<Send size={20} />} />
@@ -542,14 +472,10 @@ function FlowSheet(props: {
   setNote: (value: string) => void;
   buyAmount: number;
   setBuyAmount: (value: number) => void;
+  buyStep: BuyStep;
+  setBuyStep: (value: BuyStep) => void;
   creditsFromPurchase: number;
-  provider: string;
-  setProvider: (value: string) => void;
-  selectedProvider: AiProvider;
-  buyStep: "choose" | "amount" | "review" | "success";
-  setBuyStep: (value: "choose" | "amount" | "review" | "success") => void;
-  providerSearch: string;
-  setProviderSearch: (value: string) => void;
+  balance: number;
   confirming: boolean;
   setConfirming: (value: boolean) => void;
   onClose: () => void;
@@ -564,14 +490,10 @@ function FlowSheet(props: {
     setNote,
     buyAmount,
     setBuyAmount,
-    creditsFromPurchase,
-    provider,
-    setProvider,
-    selectedProvider,
     buyStep,
     setBuyStep,
-    providerSearch,
-    setProviderSearch,
+    creditsFromPurchase,
+    balance,
     confirming,
     setConfirming,
     onClose,
@@ -580,14 +502,14 @@ function FlowSheet(props: {
   const title = {
     send: "Send AI",
     request: "Request AI",
-    buy: "Buy AI Credits",
-    redeem: "Redeem AI",
+    buy: "Buy AI",
+    use: "Use AI",
     receive: "Receive AI",
   }[flow];
 
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40 px-3 pb-3 backdrop-blur-sm">
-      <section className="animate-float-in w-full max-w-[430px] rounded-[34px] bg-fog p-5 text-ink shadow-soft dark:bg-[#181A1D] dark:text-white">
+      <section className="animate-float-in max-h-[92vh] w-full max-w-[430px] overflow-y-auto rounded-[34px] bg-fog p-5 text-ink shadow-soft dark:bg-[#181A1D] dark:text-white">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-2xl font-black">{title}</h2>
           <button className="grid size-10 place-items-center rounded-full bg-white dark:bg-white/10" onClick={onClose} aria-label="Close">
@@ -597,6 +519,7 @@ function FlowSheet(props: {
 
         {flow === "send" && (
           <div className="grid gap-4">
+            <WalletMini balance={balance} />
             <AmountInput value={amount} onChange={setAmount} />
             <PersonPicker person={person} setPerson={setPerson} />
             <input
@@ -605,6 +528,7 @@ function FlowSheet(props: {
               className="h-14 rounded-[22px] border-0 bg-white px-5 font-semibold outline-none dark:bg-white/10"
               placeholder="Optional note"
             />
+            <ProviderEstimateList balance={Number(amount || 0)} compact />
             {confirming ? (
               <Confirmation
                 title={`Send ${formatCredits(Number(amount || 0))} AI to ${person}?`}
@@ -637,11 +561,6 @@ function FlowSheet(props: {
           <BuyFlow
             buyStep={buyStep}
             setBuyStep={setBuyStep}
-            provider={provider}
-            setProvider={setProvider}
-            selectedProvider={selectedProvider}
-            providerSearch={providerSearch}
-            setProviderSearch={setProviderSearch}
             buyAmount={buyAmount}
             setBuyAmount={setBuyAmount}
             creditsFromPurchase={creditsFromPurchase}
@@ -649,26 +568,13 @@ function FlowSheet(props: {
           />
         )}
 
-        {flow === "redeem" && (
+        {flow === "use" && (
           <div className="grid gap-4">
-            <div className="grid grid-cols-2 gap-3">
-              {aiProviders.slice(0, 6).map((item) => (
-                <button
-                  key={item.key}
-                  onClick={() => setProvider(item.key)}
-                  className={`rounded-[22px] p-4 text-left font-black transition active:scale-95 ${
-                    provider === item.key ? "bg-black text-white dark:bg-white dark:text-black" : "bg-white dark:bg-white/10"
-                  }`}
-                >
-                  {item.products.length === 1 ? item.productSummary : item.name}
-                </button>
-              ))}
-            </div>
-            <AmountInput value={amount} onChange={setAmount} />
+            <WalletMini balance={balance} />
+            <ProviderEstimateList balance={balance} />
             <p className="rounded-[22px] bg-white p-4 text-sm font-semibold text-black/55 dark:bg-white/10 dark:text-white/55">
-              {selectedProvider.name} redemption is routed through a provider integration layer. Credits are only transferred when official APIs or partnerships support it.
+              Provider values are estimates. send -ai does not claim direct redemption or partnerships unless an official integration is available.
             </p>
-            <PrimaryButton label="Redeem AI" onClick={onClose} icon={<RefreshCcw size={20} />} />
           </div>
         )}
 
@@ -692,6 +598,16 @@ function FlowSheet(props: {
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+function WalletMini({ balance }: { balance: number }) {
+  return (
+    <div className="rounded-[24px] bg-white p-4 dark:bg-white/10">
+      <p className="text-sm font-bold text-black/45 dark:text-white/45">Available</p>
+      <p className="text-2xl font-black">{formatCredits(balance)} AI</p>
+      <p className="text-sm font-bold text-black/45 dark:text-white/45">≈ ${estimateUsd(balance).toFixed(2)}</p>
     </div>
   );
 }

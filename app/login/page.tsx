@@ -32,7 +32,7 @@ export default function LoginPage() {
           <p className="text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
           <h1 className="mt-3 text-5xl font-black leading-none">Send AI like money.</h1>
           <p className="mt-4 text-lg font-semibold text-black/50 dark:text-white/50">
-            Sign in with email to buy, send, request, and redeem AI credits.
+            Sign in with email to buy, send, request, and use AI credits.
           </p>
 
           <form action={requestMagicLink} className="mt-10 grid gap-4">

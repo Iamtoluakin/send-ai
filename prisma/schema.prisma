@@ -46,7 +46,6 @@ model User {
   sentTransfers Transfer[]      @relation("SentTransfers")
   receivedTransfers Transfer[]  @relation("ReceivedTransfers")
   paymentIntents PaymentIntent[]
-  holdings      AiHolding[]
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 }
@@ -56,7 +55,6 @@ model Wallet {
   userId         String        @unique
   user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   balanceCredits Int           @default(0)
-  holdings       AiHolding[]
   ledgerEntries  LedgerEntry[]
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
@@ -82,31 +80,13 @@ model AiProduct {
   category       String
   description    String?
   externalStatus String          @default("Integration Required")
-  holdings       AiHolding[]
-  paymentIntents PaymentIntent[]
   redemptions    Redemption[]
-  ledgerEntries  LedgerEntry[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
   @@unique([providerId, key])
 }
 
-model AiHolding {
-  id             String    @id @default(cuid())
-  userId         String
-  walletId       String
-  aiProductId    String
-  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  wallet         Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
-  aiProduct      AiProduct @relation(fields: [aiProductId], references: [id])
-  balanceCredits Int       @default(0)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-
-  @@unique([walletId, aiProductId])
-  @@index([userId])
-}
 
 model Transfer {
   id                  String         @id @default(cuid())
@@ -129,9 +109,7 @@ model Transfer {
 model PaymentIntent {
   id                    String        @id @default(cuid())
   userId                String
-  aiProductId           String?
   user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  aiProduct             AiProduct?    @relation(fields: [aiProductId], references: [id])
   stripePaymentIntentId String        @unique
   dollars               Int
   amountCredits         Int
@@ -146,8 +124,8 @@ model Redemption {
   id              String        @id @default(cuid())
   userId          String
   walletId        String
-  aiProductId     String?
   provider        String
+  aiProductId     String?
   aiProduct       AiProduct?    @relation(fields: [aiProductId], references: [id])
   amountCredits   Int
   status          TransferStatus @default(PENDING)
@@ -161,9 +139,7 @@ model Redemption {
 model LedgerEntry {
   id              String          @id @default(cuid())
   walletId        String
-  aiProductId     String?
   wallet          Wallet          @relation(fields: [walletId], references: [id], onDelete: Cascade)
-  aiProduct       AiProduct?      @relation(fields: [aiProductId], references: [id])
   type            LedgerEntryType
   deltaCredits    Int
   balanceAfter    Int

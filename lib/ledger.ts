@@ -99,7 +99,6 @@ export async function createTransfer(input: {
 
 export async function creditVerifiedPurchase(input: {
   userId: string;
-  aiProductId?: string;
   stripePaymentIntentId: string;
   dollars: number;
   amountCredits: number;
@@ -129,7 +128,6 @@ export async function creditVerifiedPurchase(input: {
       },
       create: {
         userId: input.userId,
-        aiProductId: input.aiProductId,
         stripePaymentIntentId: input.stripePaymentIntentId,
         dollars: input.dollars,
         amountCredits: input.amountCredits,
@@ -144,28 +142,9 @@ export async function creditVerifiedPurchase(input: {
       data: { balanceCredits: { increment: input.amountCredits } },
     });
 
-    if (input.aiProductId) {
-      await tx.aiHolding.upsert({
-        where: {
-          walletId_aiProductId: {
-            walletId: wallet.id,
-            aiProductId: input.aiProductId,
-          },
-        },
-        update: { balanceCredits: { increment: input.amountCredits } },
-        create: {
-          userId: input.userId,
-          walletId: wallet.id,
-          aiProductId: input.aiProductId,
-          balanceCredits: input.amountCredits,
-        },
-      });
-    }
-
     await tx.ledgerEntry.create({
       data: {
         walletId: wallet.id,
-        aiProductId: input.aiProductId,
         type: LedgerEntryType.PURCHASE,
         deltaCredits: input.amountCredits,
         balanceAfter: creditedWallet.balanceCredits,

@@ -24,13 +24,14 @@ export type AiProvider = {
   productSummary: string;
   description: string;
   availability: ProviderAvailability;
-  balanceCredits: number;
+  estimateRate: number;
+  estimateUnit: string;
 };
 
 export const aiProviders: AiProvider[] = [
   {
     key: "openai",
-    name: "OpenAI",
+    name: "OpenAI / Codex",
     logo: "OA",
     accent: "bg-black text-white dark:bg-white dark:text-black",
     products: [
@@ -39,42 +40,46 @@ export const aiProviders: AiProvider[] = [
       { key: "api", name: "API", category: "Developer platform" },
     ],
     productSummary: "ChatGPT / Codex / API",
-    description: "Buy OpenAI-supported AI credits",
+    description: "Estimated value for OpenAI-supported AI usage",
     availability: "Integration Required",
-    balanceCredits: 5000,
+    estimateRate: 1,
+    estimateUnit: "OpenAI-estimated AI",
   },
   {
     key: "github",
-    name: "GitHub",
+    name: "GitHub Copilot",
     logo: "GH",
     accent: "bg-[#24292F] text-white",
     products: [{ key: "copilot", name: "Copilot", category: "Developer AI" }],
     productSummary: "Copilot",
-    description: "Buy GitHub Copilot AI credits",
+    description: "Estimated value for Copilot usage",
     availability: "Integration Required",
-    balanceCredits: 4000,
+    estimateRate: 0.8,
+    estimateUnit: "Copilot-estimated AI",
   },
   {
     key: "anthropic",
-    name: "Anthropic",
-    logo: "AN",
+    name: "Claude",
+    logo: "CL",
     accent: "bg-[#D4A373] text-black",
     products: [{ key: "claude", name: "Claude", category: "Assistant" }],
     productSummary: "Claude",
-    description: "Buy Claude AI credits",
+    description: "Estimated value for Claude usage",
     availability: "Coming Soon",
-    balanceCredits: 3500,
+    estimateRate: 0.7,
+    estimateUnit: "Claude-estimated AI",
   },
   {
     key: "google",
-    name: "Google",
+    name: "Gemini",
     logo: "G",
     accent: "bg-pool text-black",
     products: [{ key: "gemini", name: "Gemini", category: "Google AI" }],
     productSummary: "Gemini",
-    description: "Buy Gemini AI credits",
+    description: "Estimated value for Gemini usage",
     availability: "Coming Soon",
-    balanceCredits: 2500,
+    estimateRate: 0.9,
+    estimateUnit: "Gemini-estimated AI",
   },
   {
     key: "cursor",
@@ -83,9 +88,10 @@ export const aiProviders: AiProvider[] = [
     accent: "bg-plum text-white",
     products: [{ key: "cursor-ai", name: "Cursor AI", category: "AI Coding" }],
     productSummary: "Cursor AI",
-    description: "Buy Cursor credits",
+    description: "Estimated value for Cursor usage",
     availability: "Coming Soon",
-    balanceCredits: 2500,
+    estimateRate: 0.76,
+    estimateUnit: "Cursor-estimated AI",
   },
   {
     key: "perplexity",
@@ -94,9 +100,10 @@ export const aiProviders: AiProvider[] = [
     accent: "bg-mint text-black",
     products: [{ key: "perplexity-ai", name: "Perplexity AI", category: "Research AI" }],
     productSummary: "Perplexity AI",
-    description: "Buy Perplexity credits",
+    description: "Estimated value for Perplexity usage",
     availability: "Coming Soon",
-    balanceCredits: 0,
+    estimateRate: 0.85,
+    estimateUnit: "Perplexity-estimated AI",
   },
   {
     key: "replit",
@@ -105,12 +112,13 @@ export const aiProviders: AiProvider[] = [
     accent: "bg-ember text-black",
     products: [{ key: "replit-ai", name: "Replit AI", category: "Build AI" }],
     productSummary: "Replit AI",
-    description: "Buy Replit credits",
+    description: "Estimated value for Replit usage",
     availability: "Coming Soon",
-    balanceCredits: 0,
+    estimateRate: 0.72,
+    estimateUnit: "Replit-estimated AI",
   },
 ];
 
-export function getPrimaryProduct(provider: AiProvider) {
-  return provider.products[0];
+export function estimateProviderCredits(balanceCredits: number, provider: AiProvider) {
+  return Math.round(balanceCredits * provider.estimateRate);
 }

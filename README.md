@@ -1,12 +1,29 @@
 # send -ai
 
-send -ai is a mobile-first wallet for AI credits.
+send -ai is a mobile-first wallet for one universal AI credit.
 
 Core promise:
 
 **Send AI like money.**
 
-The app uses Next.js, TypeScript, Tailwind CSS, Prisma, Auth.js, Stripe, and PostgreSQL. Supabase is the recommended hosted Postgres option for the MVP.
+The product is intentionally simple: buy one AI balance, send it to people, request it from people, then choose where to use it later.
+
+```text
+10,000 AI = $100
+```
+
+The conversion is configurable with `AI_CREDITS_PER_USD`.
+
+## Product Model
+
+- Users have one universal `AI` balance.
+- Buy only sells universal AI credits.
+- Send transfers universal AI credits between users.
+- Request asks another user to pay universal AI credits.
+- Use shows supported AI ecosystems and estimated values.
+- Provider integrations must be clearly marked `Coming Soon` or `Integration Required` until officially supported.
+
+The app should never present OpenAI, Copilot, Claude, Gemini, Cursor, or Perplexity as separate wallet balances.
 
 ## Run locally
 
@@ -85,3 +102,4 @@ Add these in Vercel Project Settings before deploying the full backend flows:
 - Purchases are credited only after server-side payment verification.
 - Transfers must be written as atomic database transactions.
 - Idempotency keys prevent duplicate credits/transfers.
+- Provider conversion values are display estimates unless a server-side official integration says otherwise.
