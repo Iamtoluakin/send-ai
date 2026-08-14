@@ -8,7 +8,11 @@ import {
   ChevronRight,
   CreditCard,
   Gift,
+  Github,
+  Globe,
   Home,
+  Instagram,
+  Linkedin,
   Landmark,
   Moon,
   QrCode,
@@ -38,6 +42,13 @@ const recentActivity = [
 
 const people = ["@james", "@kiki", "@maya", "@devon"];
 const buyOptions = [5, 10, 25, 50, 100];
+
+const socialLinks = [
+  { label: "Website", href: "https://send-ai-eta.vercel.app", icon: Globe },
+  { label: "Instagram", href: "https://instagram.com/sendai", icon: Instagram },
+  { label: "LinkedIn", href: "https://linkedin.com/company/send-ai", icon: Linkedin },
+  { label: "GitHub", href: "https://github.com/Iamtoluakin/send-ai", icon: Github },
+];
 
 export default function HomePage() {
   const [dark, setDark] = useState(false);
@@ -174,6 +185,27 @@ export default function HomePage() {
                   <QrCode size={20} />
                   Show QR
                 </button>
+              </div>
+              <div className="mt-8">
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-black/35 dark:text-white/35">Socials</p>
+                <div className="mt-4 flex justify-center gap-3">
+                  {socialLinks.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={item.label}
+                        title={item.label}
+                        className="grid size-12 place-items-center rounded-full bg-white text-black shadow-sm transition hover:-translate-y-0.5 active:scale-95 dark:bg-white/10 dark:text-white"
+                      >
+                        <Icon size={20} />
+                      </a>
+                    );
+                  })}
+                </div>
               </div>
             </section>
           )}
