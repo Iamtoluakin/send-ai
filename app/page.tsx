@@ -183,13 +183,21 @@ export default function HomePage() {
               </div>
               <h2 className="mt-5 text-3xl font-black">@tolu</h2>
               <p className="mt-2 text-black/50 dark:text-white/50">Your send -ai username</p>
-              <button
-                onClick={() => openFlow("receive")}
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-mint px-7 py-4 font-black text-black transition active:scale-95"
-              >
-                <QrCode size={20} />
-                Show QR
-              </button>
+              <div className="mt-8 grid gap-3">
+                <a
+                  href="/login"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-black px-7 py-4 font-black text-white transition active:scale-95 dark:bg-white dark:text-black"
+                >
+                  Sign in with email
+                </a>
+                <button
+                  onClick={() => openFlow("receive")}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-mint px-7 py-4 font-black text-black transition active:scale-95"
+                >
+                  <QrCode size={20} />
+                  Show QR
+                </button>
+              </div>
             </section>
           )}
         </div>
