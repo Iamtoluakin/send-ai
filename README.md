@@ -68,12 +68,12 @@ Use a transactional email provider such as Resend, Postmark, SendGrid, Mailgun, 
 ## Supabase Postgres Setup
 
 1. Create a Supabase project.
-2. Copy the pooled connection string into `DATABASE_URL`.
-3. Copy the direct connection string into `DIRECT_URL`.
+2. Copy the Transaction pooler connection string into `DATABASE_URL`.
+3. Use Supabase's direct connection string for `DIRECT_URL`. If the direct host is unreachable from your machine, use the Session pooler URL on port `5432` for `DIRECT_URL`.
 4. Run Prisma migrations against Supabase:
 
 ```bash
-npx prisma migrate dev --name init
+set -a; source .env.local; set +a; npx prisma migrate dev --name init
 ```
 
 For production, use:
