@@ -49,7 +49,7 @@ export default function HomePage() {
   const [buyStep, setBuyStep] = useState<BuyStep>("amount");
   const [confirming, setConfirming] = useState(false);
 
-  const balance = 10000;
+  const balance = 1000;
   const creditsFromPurchase = useMemo(() => dollarsToCredits(buyAmount), [buyAmount]);
 
   function openFlow(nextFlow: Exclude<Flow, null>) {
@@ -103,9 +103,13 @@ export default function HomePage() {
                 <p className="mt-4 text-xl font-bold text-black/45 dark:text-white/45">
                   ≈ ${estimateUsd(balance).toFixed(0)}
                 </p>
-                <p className="mx-auto mt-3 max-w-[280px] text-sm font-semibold text-black/45 dark:text-white/45">
-                  One AI balance. Buy it. Send it. Use it.
-                </p>
+                <button
+                  onClick={() => setTab("use")}
+                  className="mx-auto mt-4 block rounded-full bg-white px-5 py-3 text-sm font-black shadow-sm transition active:scale-95 dark:bg-white/10"
+                >
+                  1,000 AI · $10.00
+                  <span className="ml-2 text-black/45 dark:text-white/45">See what your AI is worth →</span>
+                </button>
               </div>
 
               <div className="mt-10 grid grid-cols-4 gap-3">
