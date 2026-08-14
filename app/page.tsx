@@ -44,7 +44,7 @@ const people = ["@james", "@kiki", "@maya", "@devon"];
 const buyOptions = [5, 10, 25, 50, 100];
 
 const socialLinks = [
-  { label: "Website", href: "https://send-ai-eta.vercel.app", icon: Globe },
+  { label: "Website", href: "https://www.sendaicredits.com/login", icon: Globe },
   { label: "Instagram", href: "https://instagram.com/sendai", icon: Instagram },
   { label: "LinkedIn", href: "https://linkedin.com/company/send-ai", icon: Linkedin },
   { label: "GitHub", href: "https://github.com/Iamtoluakin/send-ai", icon: Github },

@@ -1,7 +1,35 @@
 import { ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "@/auth";
+import type { Metadata } from "next";
 import { LogoMark } from "@/components/LogoMark";
+
+export const metadata: Metadata = {
+  title: "send -ai",
+  description: "Send AI credit like cash. Create an account to buy, send, request, and use AI credits.",
+  alternates: {
+    canonical: "/login",
+  },
+  openGraph: {
+    title: "send -ai",
+    description: "Send AI credit like cash. One AI balance. Buy it. Send it. Use it.",
+    url: "/login",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "send -ai green paper plane logo",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "send -ai",
+    description: "Send AI credit like cash.",
+    images: ["/twitter-image"],
+  },
+};
 
 async function requestMagicLink(formData: FormData) {
   "use server";

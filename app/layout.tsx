@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://send-ai-eta.vercel.app";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.sendaicredits.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
