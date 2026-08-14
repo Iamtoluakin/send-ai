@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LedgerEntryType {
+  PURCHASE
+  TRANSFER_IN
+  TRANSFER_OUT
+  REQUEST_PAYMENT
+  REDEMPTION
+  GIFT
+  REVERSAL
+}
+
+enum TransferStatus {
+  PENDING
+  COMPLETED
+  DECLINED
+  CANCELED
+  FAILED
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id            String          @id @default(cuid())
+  name          String?
+  email         String?         @unique
+  emailVerified DateTime?
+  image         String?
+  username      String          @unique
+  wallet        Wallet?
+  accounts      Account[]
+  sessions      Session[]
+  sentTransfers Transfer[]      @relation("SentTransfers")
+  receivedTransfers Transfer[]  @relation("ReceivedTransfers")
+  paymentIntents PaymentIntent[]
+  holdings      AiHolding[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model Wallet {
+  id             String        @id @default(cuid())
+  userId         String        @unique
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balanceCredits Int           @default(0)
+  holdings       AiHolding[]
+  ledgerEntries  LedgerEntry[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Provider {
+  id           String      @id @default(cuid())
+  key          String      @unique
+  name         String
+  logo         String?
+  availability String      @default("Integration Required")
+  products     AiProduct[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model AiProduct {
+  id             String          @id @default(cuid())
+  providerId     String
+  provider       Provider        @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  key            String
+  name           String
+  category       String
+  description    String?
+  externalStatus String          @default("Integration Required")
+  holdings       AiHolding[]
+  paymentIntents PaymentIntent[]
+  redemptions    Redemption[]
+  ledgerEntries  LedgerEntry[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([providerId, key])
+}
+
+model AiHolding {
+  id             String    @id @default(cuid())
+  userId         String
+  walletId       String
+  aiProductId    String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet         Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  aiProduct      AiProduct @relation(fields: [aiProductId], references: [id])
+  balanceCredits Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([walletId, aiProductId])
+  @@index([userId])
+}
+
+model Transfer {
+  id                  String         @id @default(cuid())
+  senderId            String
+  recipientId         String
+  amountCredits       Int
+  note                String?
+  status              TransferStatus @default(PENDING)
+  idempotencyKey      String         @unique
+  sender              User           @relation("SentTransfers", fields: [senderId], references: [id])
+  recipient           User           @relation("ReceivedTransfers", fields: [recipientId], references: [id])
+  ledgerEntries       LedgerEntry[]
+  createdAt           DateTime       @default(now())
+  completedAt         DateTime?
+
+  @@index([senderId, createdAt])
+  @@index([recipientId, createdAt])
+}
+
+model PaymentIntent {
+  id                    String        @id @default(cuid())
+  userId                String
+  aiProductId           String?
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aiProduct             AiProduct?    @relation(fields: [aiProductId], references: [id])
+  stripePaymentIntentId String        @unique
+  dollars               Int
+  amountCredits         Int
+  status                PaymentStatus @default(PENDING)
+  idempotencyKey        String        @unique
+  ledgerEntry           LedgerEntry?
+  createdAt             DateTime      @default(now())
+  verifiedAt            DateTime?
+}
+
+model Redemption {
+  id              String        @id @default(cuid())
+  userId          String
+  walletId        String
+  aiProductId     String?
+  provider        String
+  aiProduct       AiProduct?    @relation(fields: [aiProductId], references: [id])
+  amountCredits   Int
+  status          TransferStatus @default(PENDING)
+  providerRef     String?
+  idempotencyKey  String        @unique
+  ledgerEntry     LedgerEntry?
+  createdAt       DateTime      @default(now())
+  completedAt     DateTime?
+}
+
+model LedgerEntry {
+  id              String          @id @default(cuid())
+  walletId        String
+  aiProductId     String?
+  wallet          Wallet          @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  aiProduct       AiProduct?      @relation(fields: [aiProductId], references: [id])
+  type            LedgerEntryType
+  deltaCredits    Int
+  balanceAfter    Int
+  transferId      String?
+  transfer        Transfer?       @relation(fields: [transferId], references: [id])
+  paymentIntentId String?         @unique
+  paymentIntent   PaymentIntent?  @relation(fields: [paymentIntentId], references: [id])
+  redemptionId    String?         @unique
+  redemption      Redemption?     @relation(fields: [redemptionId], references: [id])
+  idempotencyKey  String          @unique
+  createdAt       DateTime        @default(now())
+
+  @@index([walletId, createdAt])
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
