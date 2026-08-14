@@ -17,6 +17,14 @@ async function requestMagicLink(formData: FormData) {
   });
 }
 
+async function signInWithGoogle() {
+  "use server";
+
+  await signIn("google", {
+    redirectTo: "/",
+  });
+}
+
 export default function LoginPage() {
   return (
     <main className="min-h-screen bg-fog px-5 py-6 text-ink dark:bg-[#101113] dark:text-white">
@@ -32,10 +40,23 @@ export default function LoginPage() {
           <p className="text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
           <h1 className="mt-3 text-5xl font-black leading-none">Send AI like money.</h1>
           <p className="mt-4 text-lg font-semibold text-black/50 dark:text-white/50">
-            Sign in with email to buy, send, request, and use AI credits.
+            Create an account or sign in to buy, send, request, and use AI credits.
           </p>
 
-          <form action={requestMagicLink} className="mt-10 grid gap-4">
+          <form action={signInWithGoogle} className="mt-10">
+            <button className="flex h-16 w-full items-center justify-center gap-3 rounded-full bg-black text-lg font-black text-white transition active:scale-[0.98] dark:bg-white dark:text-black">
+              <span className="grid size-8 place-items-center rounded-full bg-white text-base font-black text-black dark:bg-black dark:text-white">G</span>
+              Continue with Google
+            </button>
+          </form>
+
+          <div className="my-6 flex items-center gap-3 text-xs font-black uppercase tracking-[0.16em] text-black/35 dark:text-white/35">
+            <span className="h-px flex-1 bg-black/10 dark:bg-white/10" />
+            or email
+            <span className="h-px flex-1 bg-black/10 dark:bg-white/10" />
+          </div>
+
+          <form action={requestMagicLink} className="grid gap-4">
             <label className="rounded-[28px] bg-white p-5 shadow-sm dark:bg-white/10">
               <span className="text-sm font-bold text-black/45 dark:text-white/45">Email</span>
               <div className="mt-2 flex items-center gap-3">
@@ -55,7 +76,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-5 text-sm font-semibold text-black/45 dark:text-white/45">
-            Accounts use Auth.js magic links. Wallet balances still come from the server-side ledger, never the frontend.
+            New accounts get a username and wallet automatically. Wallet balances still come from the server-side ledger, never the frontend.
           </p>
         </section>
       </div>

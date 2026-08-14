@@ -36,7 +36,24 @@ npm run dev
 
 ## Login
 
-The login page lives at `/login` and uses Auth.js email magic links.
+The login page lives at `/login` and supports Google sign-in plus Auth.js email magic links. New users get a username and wallet automatically.
+
+Required Google OAuth variables:
+
+- `AUTH_GOOGLE_ID`
+- `AUTH_GOOGLE_SECRET`
+
+Google callback URL:
+
+```text
+https://YOUR_DOMAIN/api/auth/callback/google
+```
+
+For local development:
+
+```text
+http://localhost:3000/api/auth/callback/google
+```
 
 Required email variables:
 
@@ -76,6 +93,19 @@ Set:
 
 Only credit wallets from a verified server-side Stripe webhook. The frontend should never mutate balances directly.
 
+Implemented API routes:
+
+- `POST /api/buy/checkout` creates a Stripe Checkout Session for universal AI credits.
+- `POST /api/stripe/webhook` verifies Stripe signatures and credits the wallet ledger after payment.
+- `GET /api/wallet` returns the authenticated user's universal AI balance.
+- `POST /api/send` atomically transfers AI credits to another username.
+
+Stripe webhook endpoint:
+
+```text
+https://YOUR_DOMAIN/api/stripe/webhook
+```
+
 ## Vercel Environment Variables
 
 Add these in Vercel Project Settings before deploying the full backend flows:
@@ -85,6 +115,8 @@ Add these in Vercel Project Settings before deploying the full backend flows:
 - `AUTH_SECRET`
 - `AUTH_URL`
 - `NEXTAUTH_URL`
+- `AUTH_GOOGLE_ID`
+- `AUTH_GOOGLE_SECRET`
 - `EMAIL_SERVER_HOST`
 - `EMAIL_SERVER_PORT`
 - `EMAIL_SERVER_USER`

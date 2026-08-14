@@ -379,6 +379,22 @@ function BuyFlow({
     );
   }
 
+  async function startCheckout() {
+    const response = await fetch("/api/buy/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dollars: buyAmount }),
+    });
+    const data = (await response.json().catch(() => null)) as { url?: string; error?: string } | null;
+
+    if (data?.url) {
+      window.location.href = data.url;
+      return;
+    }
+
+    alert(data?.error ?? "Could not start checkout.");
+  }
+
   if (buyStep === "review") {
     return (
       <div className="grid gap-4">
@@ -396,7 +412,7 @@ function BuyFlow({
         <p className="rounded-[22px] bg-white p-4 text-sm font-semibold text-black/55 dark:bg-white/10 dark:text-white/55">
           AI credits are added only after Stripe confirms payment on the server.
         </p>
-        <PrimaryButton label="Buy Now" onClick={() => setBuyStep("success")} icon={<CreditCard size={20} />} />
+        <PrimaryButton label="Buy Now" onClick={startCheckout} icon={<CreditCard size={20} />} />
       </div>
     );
   }
