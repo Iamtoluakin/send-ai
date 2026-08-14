@@ -7,6 +7,7 @@ async function requestMagicLink(formData: FormData) {
   "use server";
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const callbackUrl = String(formData.get("callbackUrl") ?? "/");
 
   if (!email) {
     return;
@@ -14,19 +15,28 @@ async function requestMagicLink(formData: FormData) {
 
   await signIn("nodemailer", {
     email,
-    redirectTo: "/",
+    redirectTo: callbackUrl.startsWith("/") ? callbackUrl : "/",
   });
 }
 
-async function signInWithGoogle() {
+async function signInWithGoogle(formData: FormData) {
   "use server";
 
+  const callbackUrl = String(formData.get("callbackUrl") ?? "/");
+
   await signIn("google", {
-    redirectTo: "/",
+    redirectTo: callbackUrl.startsWith("/") ? callbackUrl : "/",
   });
 }
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ callbackUrl?: string }>;
+}) {
+  const params = await searchParams;
+  const callbackUrl = params?.callbackUrl?.startsWith("/") ? params.callbackUrl : "/";
+
   return (
     <main className="min-h-screen bg-fog px-5 py-6 text-ink dark:bg-[#101113] dark:text-white">
       <div className="mx-auto flex min-h-[calc(100vh-48px)] w-full max-w-[430px] flex-col">
@@ -39,12 +49,13 @@ export default function LoginPage() {
             <LogoMark size="lg" />
           </div>
           <p className="text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
-          <h1 className="mt-3 text-5xl font-black leading-none">Send AI like money.</h1>
+          <h1 className="mt-3 text-5xl font-black leading-none">Send sAI like money.</h1>
           <p className="mt-4 text-lg font-semibold text-black/50 dark:text-white/50">
-            Create an account or sign in to buy, send, request, and use AI credits.
+            Create an account or sign in to buy, send, request, and use sAI credits.
           </p>
 
           <form action={signInWithGoogle} className="mt-10">
+            <input type="hidden" name="callbackUrl" value={callbackUrl} />
             <button className="flex h-16 w-full items-center justify-center gap-3 rounded-full bg-black text-lg font-black text-white transition active:scale-[0.98] dark:bg-white dark:text-black">
               <span className="grid size-8 place-items-center rounded-full bg-white text-base font-black text-black dark:bg-black dark:text-white">G</span>
               Continue with Google
@@ -58,6 +69,7 @@ export default function LoginPage() {
           </div>
 
           <form action={requestMagicLink} className="grid gap-4">
+            <input type="hidden" name="callbackUrl" value={callbackUrl} />
             <label className="rounded-[28px] bg-white p-5 shadow-sm dark:bg-white/10">
               <span className="text-sm font-bold text-black/45 dark:text-white/45">Email</span>
               <div className="mt-2 flex items-center gap-3">

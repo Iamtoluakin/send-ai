@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "send -ai",
-  description: "Send AI like money.",
+  description: "Send sAI like money.",
 };
 
 export default function RootLayout({

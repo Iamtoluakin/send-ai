@@ -1,0 +1,63 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { sendPaymentRequestEmail } from "@/lib/claim-mail";
+import { CREDIT_SYMBOL } from "@/lib/credits";
+import { buildRequestUrl, createPaymentRequest } from "@/lib/payment-requests";
+
+export async function POST(request: Request) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const body = (await request.json().catch(() => null)) as {
+    payerEmail?: string;
+    amountCredits?: number;
+    note?: string;
+    idempotencyKey?: string;
+  } | null;
+
+  if (!body?.payerEmail || !body.amountCredits || !body.idempotencyKey) {
+    return NextResponse.json({ error: "Missing request fields" }, { status: 400 });
+  }
+
+  try {
+    const { paymentRequest, requestToken } = await createPaymentRequest({
+      requesterId: session.user.id,
+      payerEmail: body.payerEmail,
+      amountCredits: body.amountCredits,
+      note: body.note,
+      idempotencyKey: body.idempotencyKey,
+    });
+
+    const requestUrl = requestToken ? buildRequestUrl(requestToken) : null;
+    const mail = requestUrl
+      ? await sendPaymentRequestEmail({
+          to: paymentRequest.payerEmail,
+          requestUrl,
+          amountCredits: paymentRequest.amountCredits,
+          requesterName: session.user.name ?? session.user.email ?? "A SendAI user",
+          note: paymentRequest.note,
+        })
+      : { sent: false };
+
+    return NextResponse.json({
+      request: {
+        id: paymentRequest.id,
+        payerEmail: paymentRequest.payerEmail,
+        amountCredits: paymentRequest.amountCredits,
+        status: paymentRequest.status,
+        expiresAt: paymentRequest.expiresAt,
+      },
+      requestUrl,
+      emailSent: mail.sent,
+      currency: CREDIT_SYMBOL,
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Request creation failed" },
+      { status: 400 },
+    );
+  }
+}

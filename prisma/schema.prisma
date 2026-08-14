@@ -14,6 +14,9 @@ enum LedgerEntryType {
   TRANSFER_OUT
   REQUEST_PAYMENT
   REDEMPTION
+  REDEMPTION_HOLD
+  REDEMPTION_FULFILLED
+  REDEMPTION_FAILED
   GIFT
   REVERSAL
 }
@@ -33,6 +36,26 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum RedemptionStatus {
+  PENDING_CLAIM
+  AUTHORIZED
+  MANUAL_REVIEW
+  FULFILLMENT_PENDING
+  FULFILLED
+  FAILED
+  REFUNDED
+  EXPIRED
+  CANCELED
+}
+
+enum PaymentRequestStatus {
+  PENDING
+  PAID
+  DECLINED
+  CANCELED
+  EXPIRED
+}
+
 model User {
   id            String          @id @default(cuid())
   name          String?
@@ -45,6 +68,10 @@ model User {
   sessions      Session[]
   sentTransfers Transfer[]      @relation("SentTransfers")
   receivedTransfers Transfer[]  @relation("ReceivedTransfers")
+  sentRedemptionRequests RedemptionRequest[] @relation("SentRedemptionRequests")
+  receivedRedemptionRequests RedemptionRequest[] @relation("ReceivedRedemptionRequests")
+  createdPaymentRequests PaymentRequest[] @relation("CreatedPaymentRequests")
+  paidPaymentRequests PaymentRequest[] @relation("PaidPaymentRequests")
   paymentIntents PaymentIntent[]
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
@@ -136,6 +163,57 @@ model Redemption {
   completedAt     DateTime?
 }
 
+model RedemptionRequest {
+  id                      String           @id @default(cuid())
+  senderId                String
+  sender                  User             @relation("SentRedemptionRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientUserId         String?
+  recipient               User?            @relation("ReceivedRedemptionRequests", fields: [recipientUserId], references: [id])
+  recipientEmail          String
+  providerKey             String
+  amountCredits           Int
+  estimatedProviderCredits Int
+  note                    String?
+  status                  RedemptionStatus @default(PENDING_CLAIM)
+  providerFulfillmentMode String           @default("manual")
+  providerReference       String?
+  operatorNotes           String?
+  claimTokenHash          String           @unique
+  idempotencyKey          String           @unique
+  authorizationAcceptedAt DateTime?
+  authorizationIpHash     String?
+  authorizationUserAgent  String?
+  createdAt               DateTime         @default(now())
+  claimedAt               DateTime?
+  fulfilledAt             DateTime?
+  expiresAt               DateTime
+  ledgerEntries           LedgerEntry[]
+
+  @@index([recipientEmail, status])
+  @@index([senderId, createdAt])
+  @@index([providerKey, status])
+}
+
+model PaymentRequest {
+  id                String               @id @default(cuid())
+  requesterId       String
+  requester         User                 @relation("CreatedPaymentRequests", fields: [requesterId], references: [id], onDelete: Cascade)
+  payerUserId       String?
+  payer             User?                @relation("PaidPaymentRequests", fields: [payerUserId], references: [id])
+  payerEmail        String
+  amountCredits     Int
+  note              String?
+  status            PaymentRequestStatus @default(PENDING)
+  requestTokenHash  String               @unique
+  idempotencyKey    String               @unique
+  createdAt         DateTime             @default(now())
+  paidAt            DateTime?
+  expiresAt         DateTime
+
+  @@index([payerEmail, status])
+  @@index([requesterId, createdAt])
+}
+
 model LedgerEntry {
   id              String          @id @default(cuid())
   walletId        String
@@ -149,10 +227,13 @@ model LedgerEntry {
   paymentIntent   PaymentIntent?  @relation(fields: [paymentIntentId], references: [id])
   redemptionId    String?         @unique
   redemption      Redemption?     @relation(fields: [redemptionId], references: [id])
+  redemptionRequestId String?
+  redemptionRequest   RedemptionRequest? @relation(fields: [redemptionRequestId], references: [id])
   idempotencyKey  String          @unique
   createdAt       DateTime        @default(now())
 
   @@index([walletId, createdAt])
+  @@index([redemptionRequestId])
 }
 
 model Account {
