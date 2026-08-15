@@ -57,6 +57,26 @@ type RequestResult = {
   payerEmail: string;
 };
 
+type RecipientVerification = {
+  found: boolean;
+  isSelf: boolean;
+  message: string;
+  recipient?: {
+    name: string | null;
+    username: string | null;
+    email: string;
+    image: string | null;
+  };
+  authProviders: string[];
+  provider?: {
+    key: ProviderKey;
+    name: string;
+    availability: AiProvider["availability"];
+    enabled: boolean;
+    productSummary: string;
+  };
+};
+
 const buyOptions = [5, 10, 25, 50, 100];
 
 const socialLinks = [
@@ -106,6 +126,8 @@ export function DashboardClient({
   const [requestResult, setRequestResult] = useState<RequestResult | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [requestLoading, setRequestLoading] = useState(false);
+  const [recipientVerification, setRecipientVerification] = useState<RecipientVerification | null>(null);
+  const [recipientVerificationLoading, setRecipientVerificationLoading] = useState(false);
   const [selectedProviderKey, setSelectedProviderKey] = useState<ProviderKey>("openai");
 
   const isInvestorDemo = initialBalance === 0 && activity.length === 0;
@@ -126,12 +148,44 @@ export function DashboardClient({
     setFlow(nextFlow);
   }
 
+  function handleRecipientEmailChange(value: string) {
+    setRecipientEmail(value);
+    setRecipientVerification(null);
+  }
+
+  async function verifyRecipient() {
+    setRecipientVerificationLoading(true);
+    setRecipientVerification(null);
+
+    const response = await fetch("/api/users/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipientEmail, providerKey }),
+    });
+    const data = (await response.json().catch(() => null)) as RecipientVerification | { error?: string } | null;
+
+    if (!response.ok || !data || "error" in data) {
+      setRecipientVerification({
+        found: false,
+        isSelf: false,
+        message: data && "error" in data && data.error ? data.error : "Could not verify this email.",
+        authProviders: [],
+      });
+      setRecipientVerificationLoading(false);
+      return;
+    }
+
+    setRecipientVerification(data as RecipientVerification);
+    setRecipientVerificationLoading(false);
+  }
+
   function closeFlow() {
     setConfirming(false);
     setClaimError(null);
     setClaimResult(null);
     setRequestError(null);
     setRequestResult(null);
+    setRecipientVerification(null);
     setFlow(null);
   }
 
@@ -410,14 +464,18 @@ export function DashboardClient({
             amount={amount}
             setAmount={setAmount}
             recipientEmail={recipientEmail}
-            setRecipientEmail={setRecipientEmail}
+            setRecipientEmail={handleRecipientEmailChange}
             providerKey={providerKey}
             setProviderKey={(value) => {
               setProviderKey(value);
               setSelectedProviderKey(value);
+              setRecipientVerification(null);
             }}
             selectedProviderKey={selectedProviderKey}
             setSelectedProviderKey={setSelectedProviderKey}
+            recipientVerification={recipientVerification}
+            recipientVerificationLoading={recipientVerificationLoading}
+            onVerifyRecipient={verifyRecipient}
             note={note}
             setNote={setNote}
             buyAmount={buyAmount}
@@ -837,6 +895,9 @@ function FlowSheet(props: {
   setProviderKey: (value: ProviderKey) => void;
   selectedProviderKey: ProviderKey;
   setSelectedProviderKey: (value: ProviderKey) => void;
+  recipientVerification: RecipientVerification | null;
+  recipientVerificationLoading: boolean;
+  onVerifyRecipient: () => Promise<void>;
   note: string;
   setNote: (value: string) => void;
   buyAmount: number;
@@ -868,6 +929,9 @@ function FlowSheet(props: {
     setProviderKey,
     selectedProviderKey,
     setSelectedProviderKey,
+    recipientVerification,
+    recipientVerificationLoading,
+    onVerifyRecipient,
     note,
     setNote,
     buyAmount,
@@ -897,10 +961,11 @@ function FlowSheet(props: {
     use: "Use sAI",
     receive: "Receive sAI",
   }[flow];
+  const recipientVerified = Boolean(recipientVerification?.found && !recipientVerification.isSelf);
 
   return (
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/45 px-3 pb-3 backdrop-blur-sm">
-      <section className="animate-float-in max-h-[92vh] w-full max-w-[430px] overflow-y-auto rounded-lg bg-[#f7f8fa] p-4 text-ink shadow-soft dark:bg-[#17191c] dark:text-white">
+    <div className="fixed inset-0 z-20 overflow-hidden bg-black/45 px-3 pb-3 backdrop-blur-sm">
+      <section className="animate-float-in fixed inset-x-3 bottom-3 top-8 mx-auto w-auto max-w-[430px] overflow-y-auto rounded-lg bg-[#f7f8fa] p-4 text-ink shadow-soft dark:bg-[#17191c] dark:text-white">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-black">{title}</h2>
           <button
@@ -917,6 +982,13 @@ function FlowSheet(props: {
             <WalletMini balance={balance} />
             <AmountInput value={amount} onChange={setAmount} />
             <RecipientEmailInput value={recipientEmail} onChange={setRecipientEmail} />
+            <RecipientGuard
+              email={recipientEmail}
+              verification={recipientVerification}
+              loading={recipientVerificationLoading}
+              onVerify={onVerifyRecipient}
+              providerKey={providerKey}
+            />
             <ProviderPicker providerKey={providerKey} setProviderKey={setProviderKey} balance={Number(amount || 0)} />
             <input
               value={note}
@@ -957,8 +1029,14 @@ function FlowSheet(props: {
               <>
                 {claimError && <p className="rounded-lg bg-ember/15 p-3 text-sm font-bold text-ember">{claimError}</p>}
                 <PrimaryButton
-                  label={claimLoading ? "Creating claim..." : "Create claim"}
-                  onClick={() => setConfirming(true)}
+                  label={recipientVerified ? (claimLoading ? "Creating claim..." : "Create claim") : "Verify recipient first"}
+                  onClick={() => {
+                    if (!recipientVerified) {
+                      void onVerifyRecipient();
+                      return;
+                    }
+                    setConfirming(true);
+                  }}
                   icon={<Send size={19} />}
                 />
               </>
@@ -969,6 +1047,12 @@ function FlowSheet(props: {
         {flow === "request" && (
           <div className="grid gap-3">
             <RecipientEmailInput label="Payer email" value={recipientEmail} onChange={setRecipientEmail} />
+            <RecipientGuard
+              email={recipientEmail}
+              verification={recipientVerification}
+              loading={recipientVerificationLoading}
+              onVerify={onVerifyRecipient}
+            />
             <AmountInput value={amount} onChange={setAmount} />
             <input
               value={note}
@@ -1004,8 +1088,14 @@ function FlowSheet(props: {
               <>
                 {requestError && <p className="rounded-lg bg-ember/15 p-3 text-sm font-bold text-ember">{requestError}</p>}
                 <PrimaryButton
-                  label={requestLoading ? "Creating request..." : "Create request"}
-                  onClick={() => setConfirming(true)}
+                  label={recipientVerified ? (requestLoading ? "Creating request..." : "Create request") : "Verify payer first"}
+                  onClick={() => {
+                    if (!recipientVerified) {
+                      void onVerifyRecipient();
+                      return;
+                    }
+                    setConfirming(true);
+                  }}
                   icon={<Bell size={19} />}
                 />
               </>
@@ -1114,6 +1204,73 @@ function RecipientEmailInput({
         placeholder="recipient@example.com"
       />
     </label>
+  );
+}
+
+function RecipientGuard({
+  email,
+  verification,
+  loading,
+  onVerify,
+  providerKey,
+}: {
+  email: string;
+  verification: RecipientVerification | null;
+  loading: boolean;
+  onVerify: () => Promise<void>;
+  providerKey?: ProviderKey;
+}) {
+  const provider = providerKey ? aiProviders.find((item) => item.key === providerKey) : null;
+  const verified = Boolean(verification?.found && !verification.isSelf);
+  const hasEmail = email.trim().includes("@");
+  const stateClass = verified
+    ? "border-mint/30 bg-mint/10"
+    : verification
+      ? "border-ember/25 bg-ember/10"
+      : "border-black/10 bg-white dark:border-white/10 dark:bg-white/10";
+  const recipientLabel = verification?.recipient?.username
+    ? "@" + verification.recipient.username
+    : verification?.recipient?.email;
+
+  return (
+    <div className={"rounded-lg border p-3 " + stateClass}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-black uppercase tracking-[0.12em] text-black/40 dark:text-white/40">
+            Recipient check
+          </p>
+          {verification ? (
+            <p className="mt-1 text-sm font-black">
+              {verified ? "Verified " + recipientLabel : verification.message}
+            </p>
+          ) : (
+            <p className="mt-1 text-sm font-bold text-black/50 dark:text-white/50">
+              Verify the email before sending or requesting sAI.
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          disabled={!hasEmail || loading}
+          onClick={() => void onVerify()}
+          className="h-10 shrink-0 rounded-lg bg-black px-3 text-xs font-black text-white transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-black"
+        >
+          {loading ? "Checking" : verification ? "Recheck" : "Verify"}
+        </button>
+      </div>
+
+      {verified && verification && (
+        <div className="mt-3 grid gap-2 text-xs font-semibold text-black/55 dark:text-white/60">
+          <p>{verification.message}</p>
+          {verification.authProviders.length > 0 && <p>Sign-in method: {verification.authProviders.join(", ")}</p>}
+          {provider && (
+            <p>
+              {provider.name}: {provider.enabled ? "available for compliant claim flow" : provider.availability}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { sendPaymentRequestEmail } from "@/lib/claim-mail";
 import { CREDIT_SYMBOL } from "@/lib/credits";
+import { prisma } from "@/lib/prisma";
 import { buildRequestUrl, createPaymentRequest } from "@/lib/payment-requests";
 
 export async function POST(request: Request) {
@@ -22,10 +23,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Missing request fields" }, { status: 400 });
   }
 
+  const payerEmail = body.payerEmail.trim().toLowerCase();
+  const payer = await prisma.user.findUnique({
+    where: { email: payerEmail },
+    select: { id: true },
+  });
+
+  if (!payer) {
+    return NextResponse.json({ error: "Verify a Send AI user before creating a request." }, { status: 400 });
+  }
+
+  if (payer.id === session.user.id) {
+    return NextResponse.json({ error: "Choose another payer before creating a request." }, { status: 400 });
+  }
+
   try {
     const { paymentRequest, requestToken } = await createPaymentRequest({
       requesterId: session.user.id,
-      payerEmail: body.payerEmail,
+      payerEmail,
       amountCredits: body.amountCredits,
       note: body.note,
       idempotencyKey: body.idempotencyKey,

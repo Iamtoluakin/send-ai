@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { CREDIT_SYMBOL } from "@/lib/credits";
+import { prisma } from "@/lib/prisma";
 import { sendClaimEmail } from "@/lib/claim-mail";
 import { aiProviders, formatProviderEquivalent } from "@/lib/providers";
 import { buildClaimUrl, createRedemptionClaim } from "@/lib/redemptions";
@@ -24,10 +25,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Missing claim fields" }, { status: 400 });
   }
 
+  const recipientEmail = body.recipientEmail.trim().toLowerCase();
+  const recipient = await prisma.user.findUnique({
+    where: { email: recipientEmail },
+    select: { id: true },
+  });
+
+  if (!recipient) {
+    return NextResponse.json({ error: "Verify a Send AI user before creating a claim." }, { status: 400 });
+  }
+
+  if (recipient.id === session.user.id) {
+    return NextResponse.json({ error: "Choose another recipient before creating a claim." }, { status: 400 });
+  }
+
   try {
     const { claimToken, redemptionRequest } = await createRedemptionClaim({
       senderId: session.user.id,
-      recipientEmail: body.recipientEmail,
+      recipientEmail,
       providerKey: body.providerKey,
       amountCredits: body.amountCredits,
       note: body.note,
