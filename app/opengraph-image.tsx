@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "send -AI: Send sAI like money";
+export const alt = "send -AI: Send AI credits like money";
 export const size = {
   width: 1200,
   height: 630,
@@ -97,7 +97,7 @@ export default function Image() {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 34, fontWeight: 950, lineHeight: 1 }}>send -AI</div>
             <div style={{ marginTop: 8, fontSize: 22, fontWeight: 850, color: "rgba(247,243,234,0.68)" }}>
-              universal sAI wallet
+              universal AI credit wallet
             </div>
           </div>
         </div>
@@ -113,13 +113,13 @@ export default function Image() {
           }}
         >
           <div style={{ fontSize: 92, fontWeight: 980, lineHeight: 0.9, letterSpacing: 0 }}>
-            Send sAI like money.
+            Send AI credits like money.
           </div>
           <div style={{ marginTop: 26, fontSize: 31, fontWeight: 840, lineHeight: 1.16, color: "rgba(247,243,234,0.8)" }}>
             Buy one balance. Send AI access in seconds. Let people choose the tools they use.
           </div>
           <div style={{ marginTop: 31, display: "flex", gap: 12 }}>
-            {["Buy sAI", "Send instantly", "Use for AI"].map((label) => (
+            {["Buy credits", "Send instantly", "Use for AI"].map((label) => (
               <div
                 key={label}
                 style={{

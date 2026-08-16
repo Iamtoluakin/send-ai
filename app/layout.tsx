@@ -5,8 +5,8 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.sendaicredits.com
 const previewImageUrl = new URL("/opengraph-image", appUrl).toString();
 const twitterImageUrl = new URL("/twitter-image", appUrl).toString();
 
-const shareTitle = "send -AI | Send sAI like money";
-const shareDescription = "Buy one universal sAI balance, send it in seconds, and turn it into access for supported AI tools.";
+const shareTitle = "send -AI | Send AI credits like money";
+const shareDescription = "Buy one universal AI credit balance, send it in seconds, and turn it into access for supported AI tools.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "send -AI preview showing sAI credits sent like money",
+        alt: "send -AI preview showing AI credits sent like money",
       },
     ],
   },

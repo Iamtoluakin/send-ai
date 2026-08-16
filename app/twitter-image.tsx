@@ -1,7 +1,7 @@
 import Image from "./opengraph-image";
 
 export const runtime = "edge";
-export const alt = "send -AI: Send sAI like money";
+export const alt = "send -AI: Send AI credits like money";
 export const size = {
   width: 1200,
   height: 630,

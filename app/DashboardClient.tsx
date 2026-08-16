@@ -294,7 +294,7 @@ export function DashboardClient({
                 <p className="text-[11px] font-black uppercase tracking-[0.16em] text-black/45 dark:text-white/45">
                   send -AI
                 </p>
-                <h1 className="text-base font-black leading-tight">Send sAI like money.</h1>
+                <h1 className="text-base font-black leading-tight">Send AI credits like money.</h1>
               </div>
             </button>
             <button
@@ -360,7 +360,7 @@ export function DashboardClient({
 
           {tab === "activity" && (
             <section className="animate-float-in pt-7">
-              <PageTitle title="Activity" subtitle="Every sAI credit move, simple and readable." />
+              <PageTitle title="Activity" subtitle="Every AI credit move, simple and readable." />
               <div className="mt-5">
                 <ActivityList activity={displayActivity} />
               </div>
@@ -369,7 +369,7 @@ export function DashboardClient({
 
           {tab === "send" && (
             <section className="animate-float-in pt-7">
-              <PageTitle title="Send sAI" subtitle="Create a provider claim for a recipient email." />
+              <PageTitle title="Send AI credits" subtitle="Create a provider claim for a recipient email." />
               <WalletValue balance={balance} />
               <div className="mt-5 grid gap-3">
                 <button
@@ -389,9 +389,9 @@ export function DashboardClient({
                   className="flex items-center justify-between rounded-lg border border-black/10 bg-white p-4 text-left shadow-sm transition active:scale-[0.99] dark:border-white/10 dark:bg-white/10"
                 >
                   <span>
-                    <span className="block font-black">Request sAI</span>
+                    <span className="block font-black">Request AI credits</span>
                     <span className="block text-sm font-semibold text-black/45 dark:text-white/45">
-                      Ask someone to send sAI to you
+                      Ask someone to send AI credits to you
                     </span>
                   </span>
                   <Bell size={19} className="text-mint" />
@@ -437,9 +437,12 @@ export function DashboardClient({
                         rel="noreferrer"
                         aria-label={item.label}
                         title={item.label}
-                        className="grid h-12 place-items-center rounded-lg border border-black/10 bg-white text-black shadow-sm transition hover:-translate-y-0.5 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-white"
+                        className="relative grid h-12 place-items-center rounded-lg border border-black/10 bg-white text-black shadow-sm transition hover:-translate-y-0.5 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-white"
                       >
                         <Icon size={19} />
+                        <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-mint text-black ring-2 ring-white dark:ring-[#2a2c30]">
+                          <Check size={10} strokeWidth={4} />
+                        </span>
                       </a>
                     );
                   })}
@@ -825,7 +828,7 @@ function BuyFlow({
         {formatCredits(creditsFromPurchase)} universal sAI credits will appear after verified payment confirmation.
       </p>
       <div className="mt-6 grid gap-2">
-        <PrimaryButton label="Send sAI" onClick={onClose} icon={<Send size={19} />} />
+        <PrimaryButton label="Send AI credits" onClick={onClose} icon={<Send size={19} />} />
         <button className="h-12 rounded-lg border border-black/10 bg-white font-black dark:border-white/10 dark:bg-white/10" onClick={onClose}>
           View wallet
         </button>
@@ -955,11 +958,11 @@ function FlowSheet(props: {
   } = props;
 
   const title = {
-    send: "Send sAI",
-    request: "Request sAI",
-    buy: "Buy sAI",
-    use: "Use sAI",
-    receive: "Receive sAI",
+    send: "Send AI credits",
+    request: "Request AI credits",
+    buy: "Buy AI credits",
+    use: "Use AI credits",
+    receive: "Receive AI credits",
   }[flow];
   const recipientVerified = Boolean(recipientVerification?.found && !recipientVerification.isSelf);
 
@@ -1145,8 +1148,8 @@ function FlowSheet(props: {
               ))}
             </div>
             <h3 className="mt-4 text-2xl font-black">@{username}</h3>
-            <p className="mt-1 text-sm font-semibold text-black/50 dark:text-white/50">Scan to send sAI credits</p>
-            <PrimaryButton label="Gift sAI" onClick={onClose} icon={<Gift size={19} />} />
+            <p className="mt-1 text-sm font-semibold text-black/50 dark:text-white/50">Scan to send AI credits</p>
+            <PrimaryButton label="Gift AI credits" onClick={onClose} icon={<Gift size={19} />} />
           </div>
         )}
       </section>
@@ -1245,7 +1248,7 @@ function RecipientGuard({
             </p>
           ) : (
             <p className="mt-1 text-sm font-bold text-black/50 dark:text-white/50">
-              Verify the email before sending or requesting sAI.
+              Verify the email before sending or requesting AI credits.
             </p>
           )}
         </div>
