@@ -4,11 +4,11 @@ import { signIn } from "@/auth";
 import type { Metadata } from "next";
 import { LogoMark } from "@/components/LogoMark";
 
-const shareTitle = "Send AI credits like cash";
-const shareDescription = "Create your send -ai wallet, buy universal AI credits, and send them to friends and family in seconds.";
+const shareTitle = "send -AI | Send sAI like money";
+const shareDescription = "Create your send -AI wallet, buy universal sAI credits, and send them to friends and family in seconds.";
 
 export const metadata: Metadata = {
-  title: "Login · send -ai",
+  title: "Login · send -AI",
   description: shareDescription,
   alternates: {
     canonical: "/login",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "send -ai login preview with green paper plane logo and AI credits message",
+        alt: "send -AI login preview with green paper plane logo and sAI credits message",
       },
     ],
   },
@@ -79,10 +79,10 @@ export default async function LoginPage({
           <div className="mx-auto">
             <LogoMark size="lg" />
           </div>
-          <p className="mt-6 text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">SEND -AI</p>
-          <h1 className="mt-3 text-4xl font-black leading-none">Send AI credits like cash.</h1>
+          <p className="mt-6 text-sm font-semibold tracking-[0.18em] text-black/45 dark:text-white/45">send -AI</p>
+          <h1 className="mt-3 text-4xl font-black leading-none">Send sAI like money.</h1>
           <p className="mx-auto mt-4 max-w-[330px] text-base font-semibold text-black/55 dark:text-white/55">
-            Buy one universal AI balance, send it to friends and family, and use it across supported AI tools.
+            Buy one universal sAI balance, send it to friends and family, and use it across supported AI tools.
           </p>
 
           <div className="mx-auto mt-5 flex w-full max-w-[330px] items-center justify-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-black/40 dark:text-white/40">

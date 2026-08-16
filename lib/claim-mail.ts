@@ -40,7 +40,7 @@ export async function sendClaimEmail(input: {
       "Claim it here:",
       input.claimUrl,
       "",
-      "By claiming, you authorize SendAI to attempt provider-compliant fulfillment on your behalf.",
+      "By claiming, you authorize send -AI to attempt provider-compliant fulfillment on your behalf.",
     ].join("\n"),
   });
 

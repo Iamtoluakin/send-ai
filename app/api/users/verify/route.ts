@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       found: false,
       isSelf: false,
-      message: "No Send AI account found for this email yet.",
+      message: "No send -AI account found for this email yet.",
       authProviders: [],
       provider: provider
         ? {
@@ -68,8 +68,8 @@ export async function POST(request: Request) {
     found: true,
     isSelf,
     message: isSelf
-      ? "This is your own Send AI account. Choose another recipient."
-      : "Email verified as a Send AI user.",
+      ? "This is your own send -AI account. Choose another recipient."
+      : "Email verified as a send -AI user.",
     recipient: {
       name: user.name,
       username: user.username,

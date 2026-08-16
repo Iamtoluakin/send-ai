@@ -7,9 +7,9 @@ type WalletForUser = Awaited<ReturnType<typeof getWalletForUser>>;
 type LedgerEntryWithRelations = WalletForUser["ledgerEntries"][number];
 
 function displayName(user?: { username: string | null; name: string | null; email: string | null } | null) {
-  if (!user) return "Send AI user";
+  if (!user) return "send -AI user";
   if (user.username) return "@" + user.username;
-  return user.name ?? user.email ?? "Send AI user";
+  return user.name ?? user.email ?? "send -AI user";
 }
 
 function describeLedgerEntry(entry: LedgerEntryWithRelations): ActivityItem {

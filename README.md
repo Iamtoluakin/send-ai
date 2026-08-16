@@ -1,6 +1,6 @@
-# send -ai
+# send -AI
 
-send -ai is a mobile-first wallet for one universal sAI credit.
+send -AI is a mobile-first wallet for one universal sAI credit.
 
 Core promise:
 
@@ -33,7 +33,7 @@ Standard exchange model:
 - Use shows supported AI ecosystems and estimated values.
 - Provider claims currently support OpenAI, Anthropic, and Gemini only.
 - GitHub Copilot, Cursor, Perplexity, and Replit remain visible in the app as disabled roadmap providers.
-- Provider claims authorize SendAI to attempt provider-compliant purchase or provisioning on the recipient's behalf.
+- Provider claims authorize send -AI to attempt provider-compliant purchase or provisioning on the recipient's behalf.
 - Provider integrations must be clearly marked `Coming Soon` or `Integration Required` until officially supported.
 
 The app should never present OpenAI, Copilot, Claude, Gemini, Cursor, or Perplexity as separate wallet balances.
@@ -136,7 +136,7 @@ Payment request page:
 /request/REQUEST_TOKEN
 ```
 
-When SMTP is configured, SendAI emails claim and request links. In local development without SMTP, `POST /api/claims` returns `claimUrl` and `POST /api/requests` returns `requestUrl` so testers can open them manually.
+When SMTP is configured, send -AI emails claim and request links. In local development without SMTP, `POST /api/claims` returns `claimUrl` and `POST /api/requests` returns `requestUrl` so testers can open them manually.
 
 Stripe webhook endpoint:
 

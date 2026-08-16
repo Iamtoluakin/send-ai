@@ -43,7 +43,7 @@ export async function POST(request: Request) {
           unit_amount: dollars * 100,
           product_data: {
             name: `${amountCredits.toLocaleString("en-US")} sAI credits`,
-            description: "Universal sAI credits for your send -ai wallet",
+            description: "Universal sAI credits for your send -AI wallet",
           },
         },
       },

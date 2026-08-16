@@ -292,7 +292,7 @@ export function DashboardClient({
               <LogoMark size="sm" />
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[0.16em] text-black/45 dark:text-white/45">
-                  send -ai
+                  send -AI
                 </p>
                 <h1 className="text-base font-black leading-tight">Send sAI like money.</h1>
               </div>
@@ -407,7 +407,7 @@ export function DashboardClient({
                   <LogoMark size="lg" />
                 </div>
                 <h2 className="mt-4 text-3xl font-black">@{username}</h2>
-                <p className="mt-1 text-sm font-semibold text-black/50 dark:text-white/50">Your send -ai username</p>
+                <p className="mt-1 text-sm font-semibold text-black/50 dark:text-white/50">Your send -AI username</p>
                 <div className="mt-6 grid gap-2">
                   <form action={signOutAction}>
                     <button className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black px-5 font-black text-white transition active:scale-[0.98] dark:bg-white dark:text-black">
@@ -1125,7 +1125,7 @@ function FlowSheet(props: {
               onSelectProvider={setSelectedProviderKey}
             />
             <p className="rounded-lg border border-black/10 bg-white p-3 text-sm font-semibold text-black/55 dark:border-white/10 dark:bg-white/10 dark:text-white/55">
-              Provider values are estimates. send -ai does not claim direct redemption or partnerships unless an official integration is available.
+              Provider values are estimates. send -AI does not claim direct redemption or partnerships unless an official integration is available.
             </p>
           </div>
         )}

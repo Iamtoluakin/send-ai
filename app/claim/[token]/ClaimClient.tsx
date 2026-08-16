@@ -132,7 +132,7 @@ export function ClaimClient({
                     <div>
                       <h2 className="font-black">Claim authorized</h2>
                       <p className="mt-1 text-sm font-semibold text-black/55 dark:text-white/60">
-                        SendAI can now attempt provider-compliant fulfillment on your behalf. This request is ready for the fulfillment queue.
+                        send -AI can now attempt provider-compliant fulfillment on your behalf. This request is ready for the fulfillment queue.
                       </p>
                     </div>
                   </div>
@@ -144,7 +144,7 @@ export function ClaimClient({
                     <div>
                       <h2 className="font-black">Authorize provider fulfillment</h2>
                       <p className="mt-1 text-sm font-semibold text-black/55 dark:text-white/60">
-                        By claiming, you authorize SendAI to attempt to purchase or provision eligible {claim.providerName} credits or access for this claim using SendAI-controlled payment or approved provider workflows.
+                        By claiming, you authorize send -AI to attempt to purchase or provision eligible {claim.providerName} credits or access for this claim using send -AI-controlled payment or approved provider workflows.
                       </p>
                     </div>
                   </div>
@@ -157,7 +157,7 @@ export function ClaimClient({
                       className="mt-1"
                     />
                     <span>
-                      I accept the SendAI Terms of Service and authorize fulfillment for this provider claim.
+                      I accept the send -AI Terms of Service and authorize fulfillment for this provider claim.
                     </span>
                   </label>
 

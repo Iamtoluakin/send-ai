@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   });
 
   if (!recipient) {
-    return NextResponse.json({ error: "Verify a Send AI user before creating a claim." }, { status: 400 });
+    return NextResponse.json({ error: "Verify a send -AI user before creating a claim." }, { status: 400 });
   }
 
   if (recipient.id === session.user.id) {
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       claimUrl,
       amountCredits: redemptionRequest.amountCredits,
       providerName: provider?.name ?? redemptionRequest.providerKey,
-      senderName: session.user.name ?? session.user.email ?? "A SendAI user",
+      senderName: session.user.name ?? session.user.email ?? "A send -AI user",
     });
 
     return NextResponse.json({

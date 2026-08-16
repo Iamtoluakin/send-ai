@@ -2,22 +2,29 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.sendaicredits.com";
+const previewImageUrl = new URL("/opengraph-image", appUrl).toString();
+const twitterImageUrl = new URL("/twitter-image", appUrl).toString();
 
-const shareTitle = "Send AI credits like cash";
-const shareDescription = "Buy one universal AI balance, send credits to friends and family, and use them across supported AI tools.";
+const shareTitle = "send -AI | Send sAI like money";
+const shareDescription = "Buy one universal sAI balance, send it in seconds, and turn it into access for supported AI tools.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "send -ai",
-    template: "%s · send -ai",
+    default: "send -AI",
+    template: "%s · send -AI",
   },
   description: shareDescription,
-  applicationName: "send -ai",
+  applicationName: "send -AI",
   icons: {
     icon: "/icon",
     shortcut: "/icon",
     apple: "/icon",
+  },
+  appleWebApp: {
+    title: "send -AI",
+    capable: true,
+    statusBarStyle: "black-translucent",
   },
   alternates: {
     canonical: "/",
@@ -26,14 +33,17 @@ export const metadata: Metadata = {
     title: shareTitle,
     description: shareDescription,
     url: "/",
-    siteName: "send -ai",
+    siteName: "send -AI",
     type: "website",
+    locale: "en_US",
     images: [
       {
-        url: "/opengraph-image",
+        url: previewImageUrl,
+        secureUrl: previewImageUrl,
         width: 1200,
         height: 630,
-        alt: "send -ai preview showing a green paper plane and AI credits sent like cash",
+        type: "image/png",
+        alt: "send -AI preview showing sAI credits sent like money",
       },
     ],
   },
@@ -41,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: shareTitle,
     description: shareDescription,
-    images: ["/twitter-image"],
+    images: [twitterImageUrl],
   },
 };
 

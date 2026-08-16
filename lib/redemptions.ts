@@ -174,7 +174,7 @@ export async function getClaimByToken(token: string) {
       : `${formatCredits(request.amountCredits)} ${request.providerKey}`,
     status: request.status,
     note: request.note,
-    senderName: request.sender.name ?? request.sender.username ?? request.sender.email ?? "A SendAI user",
+    senderName: request.sender.name ?? request.sender.username ?? request.sender.email ?? "A send -AI user",
     expiresAt: request.expiresAt,
     claimedAt: request.claimedAt,
     authorizationAcceptedAt: request.authorizationAcceptedAt,
@@ -228,7 +228,7 @@ export async function acceptClaim(input: {
         authorizationIpHash: input.authorizationIp ? hashMetadata(input.authorizationIp) : null,
         authorizationUserAgent: input.authorizationUserAgent,
         claimedAt: new Date(),
-        operatorNotes: `Recipient authorized SendAI to attempt provider fulfillment for ${formatCredits(
+        operatorNotes: `Recipient authorized send -AI to attempt provider fulfillment for ${formatCredits(
           request.amountCredits,
         )} ${CREDIT_SYMBOL}.`,
       },

@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   });
 
   if (!payer) {
-    return NextResponse.json({ error: "Verify a Send AI user before creating a request." }, { status: 400 });
+    return NextResponse.json({ error: "Verify a send -AI user before creating a request." }, { status: 400 });
   }
 
   if (payer.id === session.user.id) {
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
           to: paymentRequest.payerEmail,
           requestUrl,
           amountCredits: paymentRequest.amountCredits,
-          requesterName: session.user.name ?? session.user.email ?? "A SendAI user",
+          requesterName: session.user.name ?? session.user.email ?? "A send -AI user",
           note: paymentRequest.note,
         })
       : { sent: false };

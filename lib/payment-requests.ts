@@ -95,7 +95,7 @@ export async function getPaymentRequestByToken(token: string) {
     amountCredits: request.amountCredits,
     status: request.status,
     note: request.note,
-    requesterName: request.requester.name ?? request.requester.username ?? request.requester.email ?? "A SendAI user",
+    requesterName: request.requester.name ?? request.requester.username ?? request.requester.email ?? "A send -AI user",
     expiresAt: request.expiresAt,
     paidAt: request.paidAt,
   };
@@ -248,7 +248,7 @@ export function serializePaymentRequest(
     amountCredits: request.amountCredits,
     status: request.status,
     note: request.note,
-    requesterName: request.requester.name ?? request.requester.username ?? request.requester.email ?? "A SendAI user",
+    requesterName: request.requester.name ?? request.requester.username ?? request.requester.email ?? "A send -AI user",
     expiresAt: request.expiresAt,
     paidAt: request.paidAt,
   };

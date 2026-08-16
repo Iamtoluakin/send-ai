@@ -1,8 +1,8 @@
-# SendAI Business Plan
+# send -AI Business Plan
 
 ## Working Summary
 
-SendAI is a mobile-first wallet for `sAI`, a universal internal credit that users can buy, send, request, and redeem toward supported AI provider products.
+send -AI is a mobile-first wallet for `sAI`, a universal internal credit that users can buy, send, request, and redeem toward supported AI provider products.
 
 The core product promise is:
 
@@ -10,11 +10,11 @@ The core product promise is:
 Send sAI like money.
 ```
 
-SendAI does not transfer OpenAI, Anthropic, Google, GitHub, Cursor, Perplexity, Replit, or other third-party provider credits between users. Users transfer `sAI` inside SendAI. When a recipient claims `sAI` for a provider, the recipient authorizes SendAI to attempt to purchase or provision eligible third-party AI credits, plans, seats, or usage access on the recipient's behalf, subject to provider support, provider terms, availability, identity checks, and compliance review.
+send -AI does not transfer OpenAI, Anthropic, Google, GitHub, Cursor, Perplexity, Replit, or other third-party provider credits between users. Users transfer `sAI` inside send -AI. When a recipient claims `sAI` for a provider, the recipient authorizes send -AI to attempt to purchase or provision eligible third-party AI credits, plans, seats, or usage access on the recipient's behalf, subject to provider support, provider terms, availability, identity checks, and compliance review.
 
 ## Currency And Exchange Model
 
-SendAI's internal currency is `sAI`.
+send -AI's internal currency is `sAI`.
 
 Default sAI purchase rate:
 
@@ -42,11 +42,11 @@ Provider equivalents shown in the UI are estimates until a provider integration 
 
 - Users buy universal `sAI`.
 - Users send `sAI` to another person by email or username.
-- If the recipient does not have a SendAI account, SendAI sends a claim email.
+- If the recipient does not have a send -AI account, send -AI sends a claim email.
 - Recipient signs in with the same email address to claim the `sAI`.
-- Recipient selects a provider and authorizes SendAI to fulfill on their behalf.
-- SendAI moves the claimed amount into a redemption/escrow ledger state.
-- SendAI fulfills using the best available fulfillment method:
+- Recipient selects a provider and authorizes send -AI to fulfill on their behalf.
+- send -AI moves the claimed amount into a redemption/escrow ledger state.
+- send -AI fulfills using the best available fulfillment method:
   - Official provider API
   - Provider-approved admin/partner workflow
   - Manual operator workflow
@@ -54,20 +54,20 @@ Provider equivalents shown in the UI are estimates until a provider integration 
 
 ## Important Distinction
 
-SendAI must not describe itself as transferring provider credits unless a provider explicitly supports that action.
+send -AI must not describe itself as transferring provider credits unless a provider explicitly supports that action.
 
 Correct framing:
 
 ```text
-SendAI transfers sAI internally. When a recipient claims sAI, SendAI may purchase or provision eligible provider access on the recipient's behalf.
+send -AI transfers sAI internally. When a recipient claims sAI, send -AI may purchase or provision eligible provider access on the recipient's behalf.
 ```
 
 Avoid:
 
 ```text
-SendAI transfers OpenAI credits.
-SendAI gifts Anthropic credits.
-SendAI resells Google credits.
+send -AI transfers OpenAI credits.
+send -AI gifts Anthropic credits.
+send -AI resells Google credits.
 ```
 
 This distinction matters because some providers restrict transfers, resale, gifting, or third-party dealing in service credits.
@@ -75,15 +75,15 @@ This distinction matters because some providers restrict transfers, resale, gift
 ## Recipient Claim Flow
 
 1. Sender chooses recipient email, provider, amount, and optional note.
-2. SendAI validates sender balance and reserves the selected `sAI`.
-3. SendAI creates a `RedemptionRequest` with status `PENDING_CLAIM`.
+2. send -AI validates sender balance and reserves the selected `sAI`.
+3. send -AI creates a `RedemptionRequest` with status `PENDING_CLAIM`.
 4. Recipient receives email with claim link.
 5. Recipient signs in or creates an account using the recipient email.
 6. Recipient reviews provider, amount, exchange estimate, and terms.
-7. Recipient grants SendAI limited authorization to purchase or provision provider credits/access on their behalf.
-8. SendAI moves the request to `AUTHORIZED`.
+7. Recipient grants send -AI limited authorization to purchase or provision provider credits/access on their behalf.
+8. send -AI moves the request to `AUTHORIZED`.
 9. Fulfillment adapter attempts provider-specific fulfillment.
-10. SendAI records final status:
+10. send -AI records final status:
     - `FULFILLED`
     - `MANUAL_REVIEW`
     - `FAILED`
@@ -116,7 +116,7 @@ Suggested provider statuses for MVP:
 
 ## Escrow And Ledger Model
 
-SendAI should use a ledger-first wallet system. The frontend must never mutate balances directly.
+send -AI should use a ledger-first wallet system. The frontend must never mutate balances directly.
 
 Required ledger entries:
 
@@ -166,7 +166,7 @@ Key risks:
 Risk controls:
 
 - Do not call `sAI` legal tender, cash, crypto, or provider credits.
-- Keep `sAI` redeemable only for supported AI access or SendAI-approved uses.
+- Keep `sAI` redeemable only for supported AI access or send -AI-approved uses.
 - Require recipient authorization before provider fulfillment.
 - Keep all wallet mutations server-side and ledger-backed.
 - Use Stripe webhooks and idempotency keys.
@@ -229,4 +229,4 @@ Risk controls:
   - GitHub organization with Copilot Business or Enterprise for seat testing
   - Cursor, Perplexity, and Replit admin/business accounts if pursuing provider-specific fulfillment
 
-Do not store production provider passwords in SendAI. Use official APIs, OAuth, partner credentials, admin workflows, or documented provider-approved processes only.
+Do not store production provider passwords in send -AI. Use official APIs, OAuth, partner credentials, admin workflows, or documented provider-approved processes only.

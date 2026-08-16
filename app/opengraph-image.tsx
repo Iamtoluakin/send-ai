@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "send -ai: Send AI credits like cash";
+export const alt = "send -AI: Send sAI like money";
 export const size = {
   width: 1200,
   height: 630,
@@ -14,6 +14,23 @@ function PlaneIcon({ size = 82, color = "#07100B" }: { size?: number; color?: st
       <path d="M22 2L11 13" stroke={color} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke={color} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function Spark({ left, top, size }: { left: number; top: number; size: number }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left,
+        top,
+        width: size,
+        height: size,
+        borderRadius: 999,
+        background: "#1AF08F",
+        boxShadow: "0 0 34px rgba(26,240,143,0.75)",
+      }}
+    />
   );
 }
 
@@ -36,25 +53,28 @@ export default function Image() {
           style={{
             position: "absolute",
             inset: 0,
-            background: "linear-gradient(135deg, #07100B 0%, #0E2B1F 48%, #17D985 100%)",
+            background:
+              "linear-gradient(135deg, #07100B 0%, #0B1D18 38%, #0F5737 70%, #18E487 100%)",
           }}
         />
         <div
           style={{
             position: "absolute",
-            right: -110,
-            top: -130,
-            width: 470,
-            height: 470,
-            borderRadius: 999,
-            background: "rgba(247, 243, 234, 0.18)",
+            inset: 30,
+            border: "2px solid rgba(247,243,234,0.14)",
+            borderRadius: 42,
           }}
         />
+        <Spark left={765} top={105} size={18} />
+        <Spark left={878} top={168} size={12} />
+        <Spark left={956} top={86} size={26} />
+        <Spark left={1032} top={244} size={16} />
+
         <div
           style={{
             position: "absolute",
-            left: 78,
-            top: 72,
+            left: 74,
+            top: 66,
             display: "flex",
             alignItems: "center",
             gap: 22,
@@ -62,54 +82,56 @@ export default function Image() {
         >
           <div
             style={{
-              width: 104,
-              height: 104,
-              borderRadius: 30,
-              background: "#19DE8A",
+              width: 102,
+              height: 102,
+              borderRadius: 28,
+              background: "#1AF08F",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 24px 70px rgba(0,0,0,0.34)",
+              boxShadow: "0 26px 70px rgba(0,0,0,0.35)",
             }}
           >
-            <PlaneIcon size={58} />
+            <PlaneIcon size={56} />
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 32, fontWeight: 950, lineHeight: 1 }}>send -ai</div>
-            <div style={{ marginTop: 8, fontSize: 21, fontWeight: 800, color: "rgba(247,243,234,0.68)" }}>universal AI credits</div>
+            <div style={{ fontSize: 34, fontWeight: 950, lineHeight: 1 }}>send -AI</div>
+            <div style={{ marginTop: 8, fontSize: 22, fontWeight: 850, color: "rgba(247,243,234,0.68)" }}>
+              universal sAI wallet
+            </div>
           </div>
         </div>
 
         <div
           style={{
             position: "absolute",
-            left: 78,
-            bottom: 70,
-            width: 660,
+            left: 74,
+            bottom: 68,
+            width: 655,
             display: "flex",
             flexDirection: "column",
           }}
         >
-          <div style={{ fontSize: 86, fontWeight: 980, lineHeight: 0.92, letterSpacing: 0 }}>
-            Send AI credits like cash.
+          <div style={{ fontSize: 92, fontWeight: 980, lineHeight: 0.9, letterSpacing: 0 }}>
+            Send sAI like money.
           </div>
-          <div style={{ marginTop: 26, fontSize: 30, fontWeight: 820, lineHeight: 1.18, color: "rgba(247,243,234,0.78)" }}>
-            Buy one AI balance. Send it to friends and family. Use it across supported AI tools.
+          <div style={{ marginTop: 26, fontSize: 31, fontWeight: 840, lineHeight: 1.16, color: "rgba(247,243,234,0.8)" }}>
+            Buy one balance. Send AI access in seconds. Let people choose the tools they use.
           </div>
-          <div style={{ marginTop: 30, display: "flex", gap: 12 }}>
-            {["Buy", "Send", "Use"].map((label) => (
+          <div style={{ marginTop: 31, display: "flex", gap: 12 }}>
+            {["Buy sAI", "Send instantly", "Use for AI"].map((label) => (
               <div
                 key={label}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  height: 48,
+                  height: 50,
                   padding: "0 24px",
                   borderRadius: 999,
-                  background: label === "Send" ? "#19DE8A" : "rgba(247,243,234,0.12)",
-                  color: label === "Send" ? "#07100B" : "#F7F3EA",
+                  background: label === "Send instantly" ? "#1AF08F" : "rgba(247,243,234,0.13)",
+                  color: label === "Send instantly" ? "#07100B" : "#F7F3EA",
                   fontSize: 22,
-                  fontWeight: 900,
+                  fontWeight: 930,
                 }}
               >
                 {label}
@@ -122,33 +144,73 @@ export default function Image() {
           style={{
             position: "absolute",
             right: 82,
-            bottom: 64,
-            width: 310,
-            height: 430,
-            borderRadius: 46,
+            top: 86,
+            width: 320,
+            height: 462,
+            borderRadius: 48,
             background: "#F7F3EA",
             color: "#07100B",
             padding: 28,
             display: "flex",
             flexDirection: "column",
-            boxShadow: "0 34px 90px rgba(0,0,0,0.38)",
+            boxShadow: "0 36px 95px rgba(0,0,0,0.42)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ fontSize: 20, fontWeight: 950 }}>Wallet</div>
-            <div style={{ width: 44, height: 44, borderRadius: 16, background: "#19DE8A", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <PlaneIcon size={25} />
+            <div
+              style={{
+                height: 38,
+                padding: "0 15px",
+                borderRadius: 999,
+                background: "#07100B",
+                color: "#F7F3EA",
+                display: "flex",
+                alignItems: "center",
+                fontSize: 16,
+                fontWeight: 950,
+              }}
+            >
+              Live
             </div>
           </div>
-          <div style={{ marginTop: 44, fontSize: 45, fontWeight: 980, lineHeight: 0.95 }}>One AI balance</div>
-          <div style={{ marginTop: 10, fontSize: 22, fontWeight: 850, color: "rgba(7,16,11,0.52)" }}>cash-simple credits</div>
-          <div style={{ marginTop: 42, display: "flex", flexDirection: "column", gap: 14 }}>
-            {["Buy AI", "Send to friends", "Use with AI tools"].map((label) => (
-              <div key={label} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: "1px solid rgba(7,16,11,0.1)", paddingTop: 14 }}>
-                <div style={{ width: 22, height: 22, borderRadius: 999, background: "#19DE8A" }} />
-                <div style={{ fontSize: 20, fontWeight: 900 }}>{label}</div>
+          <div style={{ marginTop: 42, fontSize: 28, fontWeight: 900, color: "rgba(7,16,11,0.5)" }}>Balance</div>
+          <div style={{ marginTop: 8, display: "flex", alignItems: "flex-end", gap: 10 }}>
+            <div style={{ fontSize: 72, fontWeight: 980, lineHeight: 0.9 }}>500</div>
+            <div style={{ paddingBottom: 6, fontSize: 29, fontWeight: 980, color: "#0A8F55" }}>sAI</div>
+          </div>
+          <div
+            style={{
+              marginTop: 35,
+              borderRadius: 28,
+              background: "#07100B",
+              color: "#F7F3EA",
+              padding: "22px 20px",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <div style={{ fontSize: 19, fontWeight: 900, color: "rgba(247,243,234,0.62)" }}>Sending to</div>
+            <div style={{ marginTop: 8, fontSize: 32, fontWeight: 980 }}>Alex</div>
+            <div style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 10 }}>
+              <div
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 15,
+                  background: "#1AF08F",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <PlaneIcon size={23} />
               </div>
-            ))}
+              <div style={{ fontSize: 21, fontWeight: 930 }}>250 sAI sent</div>
+            </div>
+          </div>
+          <div style={{ marginTop: 21, fontSize: 20, fontWeight: 900, color: "rgba(7,16,11,0.54)" }}>
+            AI credits that feel simple to gift.
           </div>
         </div>
       </div>

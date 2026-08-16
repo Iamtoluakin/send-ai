@@ -10,7 +10,7 @@ export default function CheckEmailPage() {
         </div>
         <h1 className="mt-6 text-4xl font-black">Check your email</h1>
         <p className="mt-3 text-lg font-semibold text-black/50 dark:text-white/50">
-          We sent a secure magic link. Open it on this device to finish signing in to send -ai.
+          We sent a secure magic link. Open it on this device to finish signing in to send -AI.
         </p>
         <Link href="/login" className="mt-8 flex h-14 items-center justify-center rounded-full bg-white font-black dark:bg-white/10">
           Use another email
