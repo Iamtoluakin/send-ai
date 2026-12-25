@@ -4,6 +4,22 @@ import Nodemailer from "next-auth/providers/nodemailer";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 
+const googleClientId = process.env.AUTH_GOOGLE_ID?.trim();
+const googleClientSecret = process.env.AUTH_GOOGLE_SECRET?.trim();
+const emailServerHost = process.env.EMAIL_SERVER_HOST?.trim();
+const emailServerUser = process.env.EMAIL_SERVER_USER?.trim();
+const emailServerPassword = process.env.EMAIL_SERVER_PASSWORD?.trim();
+const emailFrom = process.env.EMAIL_FROM?.trim();
+const emailServerPort = Number(process.env.EMAIL_SERVER_PORT ?? 587);
+
+export const signInMethods = {
+  google: Boolean(googleClientId && googleClientSecret),
+  email: Boolean(
+    emailServerHost && emailServerUser && emailServerPassword && emailFrom &&
+    Number.isInteger(emailServerPort) && emailServerPort > 0,
+  ),
+};
+
 function emailBase(email?: string | null) {
   return (email?.split("@")[0] ?? "user")
     .toLowerCase()
@@ -51,21 +67,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "database" },
   pages: {
     signIn: "/login",
+    error: "/login/error",
     verifyRequest: "/login/check-email",
   },
   providers: [
-    Google,
-    Nodemailer({
-      server: {
-        host: process.env.EMAIL_SERVER_HOST,
-        port: Number(process.env.EMAIL_SERVER_PORT ?? 587),
-        auth: {
-          user: process.env.EMAIL_SERVER_USER,
-          pass: process.env.EMAIL_SERVER_PASSWORD,
-        },
-      },
-      from: process.env.EMAIL_FROM,
-    }),
+    ...(signInMethods.google
+      ? [Google({ clientId: googleClientId!, clientSecret: googleClientSecret! })]
+      : []),
+    ...(signInMethods.email
+      ? [Nodemailer({
+          server: {
+            host: emailServerHost!,
+            port: emailServerPort,
+            auth: {
+              user: emailServerUser!,
+              pass: emailServerPassword!,
+            },
+          },
+          from: emailFrom!,
+        })]
+      : []),
   ],
   events: {
     async createUser({ user }) {

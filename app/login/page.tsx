@@ -1,6 +1,6 @@
 import { ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
-import { signIn } from "@/auth";
+import { signIn, signInMethods } from "@/auth";
 import type { Metadata } from "next";
 import { LogoMark } from "@/components/LogoMark";
 
@@ -94,33 +94,43 @@ export default async function LoginPage({
           </div>
 
           <div className="mt-8 grid gap-3 text-left">
-            <form action={signInWithGoogle}>
-              <input type="hidden" name="callbackUrl" value={callbackUrl} />
-              <button className="flex h-16 w-full items-center justify-center gap-3 rounded-full bg-black text-lg font-black text-white transition active:scale-[0.98] dark:bg-white dark:text-black">
-                <span className="grid size-8 place-items-center rounded-full bg-white text-base font-black text-black dark:bg-black dark:text-white">G</span>
-                Continue with Google
-              </button>
-            </form>
+            {signInMethods.google && (
+              <form action={signInWithGoogle}>
+                <input type="hidden" name="callbackUrl" value={callbackUrl} />
+                <button className="flex h-16 w-full items-center justify-center gap-3 rounded-full bg-black text-lg font-black text-white transition active:scale-[0.98] dark:bg-white dark:text-black">
+                  <span className="grid size-8 place-items-center rounded-full bg-white text-base font-black text-black dark:bg-black dark:text-white">G</span>
+                  Continue with Google
+                </button>
+              </form>
+            )}
 
-            <form action={requestMagicLink} className="grid gap-3">
-              <input type="hidden" name="callbackUrl" value={callbackUrl} />
-              <label className="rounded-[26px] bg-white px-5 py-4 shadow-sm dark:bg-white/10">
-                <span className="text-xs font-black uppercase tracking-[0.14em] text-black/35 dark:text-white/35">Email</span>
-                <div className="mt-2 flex items-center gap-3">
-                  <Mail size={20} className="text-black/35 dark:text-white/35" />
-                  <input
-                    required
-                    type="email"
-                    name="email"
-                    placeholder="you@example.com"
-                    className="min-w-0 flex-1 border-0 bg-transparent text-lg font-black outline-none placeholder:text-black/25 dark:placeholder:text-white/25"
-                  />
-                </div>
-              </label>
-              <button className="h-14 rounded-full bg-mint text-base font-black text-black transition active:scale-[0.98]">
-                Email login link
-              </button>
-            </form>
+            {signInMethods.email && (
+              <form action={requestMagicLink} className="grid gap-3">
+                <input type="hidden" name="callbackUrl" value={callbackUrl} />
+                <label className="rounded-[26px] bg-white px-5 py-4 shadow-sm dark:bg-white/10">
+                  <span className="text-xs font-black uppercase tracking-[0.14em] text-black/35 dark:text-white/35">Email</span>
+                  <div className="mt-2 flex items-center gap-3">
+                    <Mail size={20} className="text-black/35 dark:text-white/35" />
+                    <input
+                      required
+                      type="email"
+                      name="email"
+                      placeholder="you@example.com"
+                      className="min-w-0 flex-1 border-0 bg-transparent text-lg font-black outline-none placeholder:text-black/25 dark:placeholder:text-white/25"
+                    />
+                  </div>
+                </label>
+                <button className="h-14 rounded-full bg-mint text-base font-black text-black transition active:scale-[0.98]">
+                  Email login link
+                </button>
+              </form>
+            )}
+
+            {!signInMethods.google && !signInMethods.email && (
+              <div role="status" className="rounded-[26px] bg-white px-5 py-4 text-sm font-semibold leading-relaxed text-black/60 shadow-sm dark:bg-white/10 dark:text-white/60">
+                Sign-in is not configured yet. Add Google OAuth credentials or email SMTP settings to the server environment, then restart the app.
+              </div>
+            )}
           </div>
 
           <p className="mx-auto mt-5 max-w-[330px] text-xs font-bold text-black/40 dark:text-white/40">
