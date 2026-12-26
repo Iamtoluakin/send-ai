@@ -21,7 +21,8 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CREDIT_SYMBOL, dollarsToCredits, estimateUsd, formatCredits } from "@/lib/credits";
 import {
   aiProviders,
@@ -42,13 +43,10 @@ import type { StaticImageData } from "next/image";
 type Flow = "send" | "request" | "buy" | "use" | "receive" | null;
 type Tab = "home" | "activity" | "send" | "profile";
 type BuyStep = "amount" | "review" | "success";
-type ClaimResult = {
-  claimUrl: string;
-  emailSent: boolean;
-  providerName: string;
+type TransferResult = {
   amountCredits: number;
-  providerEquivalentLabel: string;
-  recipientEmail: string;
+  recipientLabel: string;
+  note: string;
 };
 type RequestResult = {
   requestUrl: string | null;
@@ -84,13 +82,6 @@ const socialLinks = [
   { label: "GitHub", href: "https://github.com/Iamtoluakin/send-ai", icon: Github },
 ];
 
-const investorDemoActivity: ActivityItem[] = [
-  { id: "demo-buy", kind: "buy", amount: 5000, title: "Purchased", detail: "Demo card • verified" },
-  { id: "demo-in", kind: "in", amount: 2500, title: "From @james", detail: "For the Codex project" },
-  { id: "demo-out", kind: "out", amount: 1800, title: "To @maya", detail: "Claude workspace sprint" },
-  { id: "demo-gift", kind: "gift", amount: 750, title: "Gift from @ruth", detail: "Gemini research session" },
-];
-
 export type ActivityItem = {
   id: string;
   kind: "in" | "out" | "buy" | "gift";
@@ -110,38 +101,39 @@ export function DashboardClient({
   username: string;
   signOutAction: () => Promise<void>;
 }) {
+  const router = useRouter();
   const [dark, setDark] = useState(false);
   const [tab, setTab] = useState<Tab>("home");
   const [flow, setFlow] = useState<Flow>(null);
   const [amount, setAmount] = useState("");
   const [recipientEmail, setRecipientEmail] = useState("");
-  const [providerKey, setProviderKey] = useState<ProviderKey>("openai");
   const [note, setNote] = useState("");
   const [buyAmount, setBuyAmount] = useState(25);
   const [buyStep, setBuyStep] = useState<BuyStep>("amount");
   const [confirming, setConfirming] = useState(false);
-  const [claimResult, setClaimResult] = useState<ClaimResult | null>(null);
-  const [claimError, setClaimError] = useState<string | null>(null);
-  const [claimLoading, setClaimLoading] = useState(false);
+  const [transferResult, setTransferResult] = useState<TransferResult | null>(null);
+  const [transferError, setTransferError] = useState<string | null>(null);
+  const [transferLoading, setTransferLoading] = useState(false);
   const [requestResult, setRequestResult] = useState<RequestResult | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [requestLoading, setRequestLoading] = useState(false);
   const [recipientVerification, setRecipientVerification] = useState<RecipientVerification | null>(null);
   const [recipientVerificationLoading, setRecipientVerificationLoading] = useState(false);
   const [selectedProviderKey, setSelectedProviderKey] = useState<ProviderKey>("openai");
+  const transferIdempotency = useRef<{ fingerprint: string; key: string } | null>(null);
 
-  const isInvestorDemo = initialBalance === 0 && activity.length === 0;
-  const balance = isInvestorDemo ? 12500 : initialBalance;
-  const displayActivity = isInvestorDemo ? investorDemoActivity : activity;
+  const balance = initialBalance;
+  const displayActivity = activity;
   const selectedProvider = aiProviders.find((provider) => provider.key === selectedProviderKey) ?? aiProviders[0];
   const creditsFromPurchase = useMemo(() => dollarsToCredits(buyAmount), [buyAmount]);
 
   function openFlow(nextFlow: Exclude<Flow, null>) {
     setConfirming(false);
-    setClaimError(null);
-    setClaimResult(null);
+    setTransferError(null);
+    setTransferResult(null);
     setRequestError(null);
     setRequestResult(null);
+    transferIdempotency.current = null;
     if (nextFlow === "buy") {
       setBuyStep("amount");
     }
@@ -151,88 +143,123 @@ export function DashboardClient({
   function handleRecipientEmailChange(value: string) {
     setRecipientEmail(value);
     setRecipientVerification(null);
+    setTransferError(null);
+    setTransferResult(null);
+    transferIdempotency.current = null;
+  }
+
+  function handleAmountChange(value: string) {
+    setAmount(value);
+    setTransferError(null);
+  }
+
+  function handleNoteChange(value: string) {
+    setNote(value);
+    setTransferError(null);
   }
 
   async function verifyRecipient() {
     setRecipientVerificationLoading(true);
     setRecipientVerification(null);
 
-    const response = await fetch("/api/users/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ recipientEmail, providerKey }),
-    });
-    const data = (await response.json().catch(() => null)) as RecipientVerification | { error?: string } | null;
+    try {
+      const response = await fetch("/api/users/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipientEmail }),
+      });
+      const data = (await response.json().catch(() => null)) as RecipientVerification | { error?: string } | null;
 
-    if (!response.ok || !data || "error" in data) {
+      if (!response.ok || !data || "error" in data) {
+        setRecipientVerification({
+          found: false,
+          isSelf: false,
+          message: data && "error" in data && data.error ? data.error : "Could not verify this email.",
+          authProviders: [],
+        });
+        return;
+      }
+
+      setRecipientVerification(data as RecipientVerification);
+    } catch {
       setRecipientVerification({
         found: false,
         isSelf: false,
-        message: data && "error" in data && data.error ? data.error : "Could not verify this email.",
+        message: "Could not check this account. Check your connection and try again.",
         authProviders: [],
       });
+    } finally {
       setRecipientVerificationLoading(false);
-      return;
     }
-
-    setRecipientVerification(data as RecipientVerification);
-    setRecipientVerificationLoading(false);
   }
 
   function closeFlow() {
     setConfirming(false);
-    setClaimError(null);
-    setClaimResult(null);
+    setTransferError(null);
+    setTransferResult(null);
     setRequestError(null);
     setRequestResult(null);
     setRecipientVerification(null);
+    setAmount("");
+    setRecipientEmail("");
+    setNote("");
+    transferIdempotency.current = null;
     setFlow(null);
   }
 
-  async function createClaim() {
-    setClaimLoading(true);
-    setClaimError(null);
-    setClaimResult(null);
-
+  async function createTransfer() {
+    setTransferLoading(true);
+    setTransferError(null);
     const amountCredits = Number(amount || 0);
-    const response = await fetch("/api/claims", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        recipientEmail,
-        providerKey,
-        amountCredits,
-        note,
-        idempotencyKey: crypto.randomUUID(),
-      }),
-    });
-    const data = (await response.json().catch(() => null)) as {
-      claim?: {
-        recipientEmail: string;
-        providerName: string;
-        amountCredits: number;
-        providerEquivalentLabel?: string;
-      };
-      claimUrl?: string;
-      emailSent?: boolean;
-      error?: string;
-    } | null;
+    const normalizedEmail = recipientEmail.trim().toLowerCase();
+    const normalizedNote = note.trim();
+    const fingerprint = JSON.stringify([normalizedEmail, amountCredits, normalizedNote]);
+    const idempotencyKey = transferIdempotency.current?.fingerprint === fingerprint
+      ? transferIdempotency.current.key
+      : crypto.randomUUID();
+    transferIdempotency.current = { fingerprint, key: idempotencyKey };
 
-    if (!response.ok || !data?.claim || !data.claimUrl) {
-      setClaimError(data?.error ?? "Could not create this claim.");
-      setClaimLoading(false);
-      return;
+    try {
+      const response = await fetch("/api/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipientEmail: normalizedEmail,
+          amountCredits,
+          note: normalizedNote,
+          idempotencyKey,
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        transfer?: {
+          amountCredits: number;
+          recipient: { username: string | null; name: string | null; email: string | null };
+        };
+        error?: string;
+      } | null;
+
+      if (!response.ok || !data?.transfer) {
+        setTransferError(data?.error ?? "Could not send these credits.");
+        setConfirming(false);
+        return;
+      }
+
+      const recipient = data.transfer.recipient;
+      setTransferResult({
+        amountCredits: data.transfer.amountCredits,
+        recipientLabel: recipient.username
+          ? `@${recipient.username}`
+          : recipient.name ?? recipient.email ?? normalizedEmail,
+        note: normalizedNote,
+      });
+      setConfirming(false);
+      router.refresh();
+    } catch {
+      setTransferError("The transfer could not be confirmed. Retry safely; we’ll check the same transfer request.");
+      setConfirming(false);
+    } finally {
+      setTransferLoading(false);
     }
-
-    setClaimResult({
-      claimUrl: data.claimUrl,
-      emailSent: Boolean(data.emailSent),
-      providerName: data.claim.providerName,
-      amountCredits: data.claim.amountCredits,
-      providerEquivalentLabel: data.claim.providerEquivalentLabel ?? `${formatCredits(data.claim.amountCredits)} ${data.claim.providerName}`,
-      recipientEmail: data.claim.recipientEmail,
-    });
-    setClaimLoading(false);
   }
 
   async function createRequest() {
@@ -320,7 +347,7 @@ export function DashboardClient({
                     </div>
                   </div>
                   <span className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-black text-mint dark:bg-black/5">
-                    {isInvestorDemo ? "Demo" : "Active"}
+                    Active
                   </span>
                 </div>
                 <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-sm dark:border-black/10">
@@ -369,7 +396,7 @@ export function DashboardClient({
 
           {tab === "send" && (
             <section className="animate-float-in pt-7">
-              <PageTitle title="Send AI credits" subtitle="Create a provider claim for a recipient email." />
+              <PageTitle title="Send sAI" subtitle="Transfer credits directly to another send -AI wallet." />
               <WalletValue balance={balance} />
               <div className="mt-5 grid gap-3">
                 <button
@@ -379,7 +406,7 @@ export function DashboardClient({
                   <span>
                     <span className="block font-black">Send to recipient</span>
                     <span className="block text-sm font-semibold text-black/45 dark:text-white/45">
-                      Email a claim link for provider fulfillment
+                      Send directly to their wallet by email
                     </span>
                   </span>
                   <Send size={19} className="text-mint" />
@@ -465,22 +492,16 @@ export function DashboardClient({
           <FlowSheet
             flow={flow}
             amount={amount}
-            setAmount={setAmount}
+            setAmount={handleAmountChange}
             recipientEmail={recipientEmail}
             setRecipientEmail={handleRecipientEmailChange}
-            providerKey={providerKey}
-            setProviderKey={(value) => {
-              setProviderKey(value);
-              setSelectedProviderKey(value);
-              setRecipientVerification(null);
-            }}
             selectedProviderKey={selectedProviderKey}
             setSelectedProviderKey={setSelectedProviderKey}
             recipientVerification={recipientVerification}
             recipientVerificationLoading={recipientVerificationLoading}
             onVerifyRecipient={verifyRecipient}
             note={note}
-            setNote={setNote}
+            setNote={handleNoteChange}
             buyAmount={buyAmount}
             setBuyAmount={setBuyAmount}
             buyStep={buyStep}
@@ -490,13 +511,13 @@ export function DashboardClient({
             username={username}
             confirming={confirming}
             setConfirming={setConfirming}
-            claimResult={claimResult}
-            claimError={claimError}
-            claimLoading={claimLoading}
+            transferResult={transferResult}
+            transferError={transferError}
+            transferLoading={transferLoading}
             requestResult={requestResult}
             requestError={requestError}
             requestLoading={requestLoading}
-            onCreateClaim={createClaim}
+            onCreateTransfer={createTransfer}
             onCreateRequest={createRequest}
             onClose={closeFlow}
           />
@@ -894,8 +915,6 @@ function FlowSheet(props: {
   setAmount: (value: string) => void;
   recipientEmail: string;
   setRecipientEmail: (value: string) => void;
-  providerKey: ProviderKey;
-  setProviderKey: (value: ProviderKey) => void;
   selectedProviderKey: ProviderKey;
   setSelectedProviderKey: (value: ProviderKey) => void;
   recipientVerification: RecipientVerification | null;
@@ -912,13 +931,13 @@ function FlowSheet(props: {
   username: string;
   confirming: boolean;
   setConfirming: (value: boolean) => void;
-  claimResult: ClaimResult | null;
-  claimError: string | null;
-  claimLoading: boolean;
+  transferResult: TransferResult | null;
+  transferError: string | null;
+  transferLoading: boolean;
   requestResult: RequestResult | null;
   requestError: string | null;
   requestLoading: boolean;
-  onCreateClaim: () => void;
+  onCreateTransfer: () => void;
   onCreateRequest: () => void;
   onClose: () => void;
 }) {
@@ -928,8 +947,6 @@ function FlowSheet(props: {
     setAmount,
     recipientEmail,
     setRecipientEmail,
-    providerKey,
-    setProviderKey,
     selectedProviderKey,
     setSelectedProviderKey,
     recipientVerification,
@@ -946,13 +963,13 @@ function FlowSheet(props: {
     username,
     confirming,
     setConfirming,
-    claimResult,
-    claimError,
-    claimLoading,
+    transferResult,
+    transferError,
+    transferLoading,
     requestResult,
     requestError,
     requestLoading,
-    onCreateClaim,
+    onCreateTransfer,
     onCreateRequest,
     onClose,
   } = props;
@@ -965,6 +982,9 @@ function FlowSheet(props: {
     receive: "Receive AI credits",
   }[flow];
   const recipientVerified = Boolean(recipientVerification?.found && !recipientVerification.isSelf);
+  const amountCredits = Number(amount || 0);
+  const amountExceedsBalance = amountCredits > balance;
+  const canReviewTransfer = recipientEmail.trim().includes("@") && amountCredits > 0 && !amountExceedsBalance;
 
   return (
     <div className="fixed inset-0 z-20 overflow-hidden bg-black/45 px-3 pb-3 backdrop-blur-sm">
@@ -984,55 +1004,47 @@ function FlowSheet(props: {
           <div className="grid gap-3">
             <WalletMini balance={balance} />
             <AmountInput value={amount} onChange={setAmount} />
-            <RecipientEmailInput value={recipientEmail} onChange={setRecipientEmail} />
+            {amountExceedsBalance && (
+              <p className="rounded-lg bg-ember/15 p-3 text-sm font-bold text-ember">Your wallet balance is too low for this transfer.</p>
+            )}
+            <RecipientEmailInput label="Recipient email" value={recipientEmail} onChange={setRecipientEmail} />
             <RecipientGuard
               email={recipientEmail}
               verification={recipientVerification}
               loading={recipientVerificationLoading}
               onVerify={onVerifyRecipient}
-              providerKey={providerKey}
             />
-            <ProviderPicker providerKey={providerKey} setProviderKey={setProviderKey} balance={Number(amount || 0)} />
             <input
               value={note}
               onChange={(event) => setNote(event.target.value)}
               className="h-12 rounded-lg border border-black/10 bg-white px-4 text-sm font-semibold outline-none dark:border-white/10 dark:bg-white/10"
-              placeholder="Optional note"
+              placeholder="Optional note (140 characters max)"
+              maxLength={140}
             />
-            <ProviderEstimateList
-              balance={Number(amount || 0)}
-              compact
-              selectedProviderKey={selectedProviderKey}
-              onSelectProvider={setSelectedProviderKey}
-            />
-            {claimResult ? (
+            {transferResult ? (
               <div className="rounded-lg border border-mint/30 bg-mint/15 p-4">
-                <h3 className="font-black">Claim created</h3>
+                <h3 className="font-black">Transfer complete</h3>
                 <p className="mt-1 text-sm font-semibold text-black/60 dark:text-white/65">
-                  {claimResult.emailSent ? "Email sent to" : "Share this claim link with"} {claimResult.recipientEmail}.
-                  {" "}They can authorize {claimResult.providerEquivalentLabel} after signing in.
+                  {formatCredits(transferResult.amountCredits)} {CREDIT_SYMBOL} sent to {transferResult.recipientLabel}.
                 </p>
-                <a
-                  href={claimResult.claimUrl}
-                  className="mt-3 block break-all rounded-lg bg-white p-3 text-sm font-bold text-black dark:bg-black/20 dark:text-white"
-                >
-                  {claimResult.claimUrl}
-                </a>
+                {transferResult.note && <p className="mt-2 text-sm font-semibold text-black/50 dark:text-white/55">{transferResult.note}</p>}
+                <PrimaryButton label="Done" onClick={onClose} icon={<Check size={19} />} />
               </div>
             ) : confirming ? (
               <Confirmation
-                title={`Send ${formatCredits(Number(amount || 0))} ${CREDIT_SYMBOL} to ${recipientEmail}?`}
-                detail={`Recipient can claim this for ${aiProviders.find((provider) => provider.key === providerKey)?.name ?? providerKey}.`}
+                title={`Send ${formatCredits(Number(amount || 0))} ${CREDIT_SYMBOL} to ${recipientVerification?.recipient?.username ? `@${recipientVerification.recipient.username}` : recipientEmail}?`}
+                detail="This transfers sAI directly to their wallet."
                 onCancel={() => setConfirming(false)}
-                onConfirm={onCreateClaim}
-                confirmLabel={claimLoading ? "Creating..." : "Create claim"}
-                confirmDisabled={claimLoading}
+                onConfirm={onCreateTransfer}
+                confirmLabel={transferLoading ? "Sending..." : "Send sAI"}
+                confirmDisabled={transferLoading}
               />
             ) : (
               <>
-                {claimError && <p className="rounded-lg bg-ember/15 p-3 text-sm font-bold text-ember">{claimError}</p>}
+                {transferError && <p className="rounded-lg bg-ember/15 p-3 text-sm font-bold text-ember">{transferError}</p>}
                 <PrimaryButton
-                  label={recipientVerified ? (claimLoading ? "Creating claim..." : "Create claim") : "Verify recipient first"}
+                  label={recipientVerified ? "Review transfer" : "Verify recipient first"}
+                  disabled={!canReviewTransfer || transferLoading}
                   onClick={() => {
                     if (!recipientVerified) {
                       void onVerifyRecipient();
@@ -1215,15 +1227,12 @@ function RecipientGuard({
   verification,
   loading,
   onVerify,
-  providerKey,
 }: {
   email: string;
   verification: RecipientVerification | null;
   loading: boolean;
   onVerify: () => Promise<void>;
-  providerKey?: ProviderKey;
 }) {
-  const provider = providerKey ? aiProviders.find((item) => item.key === providerKey) : null;
   const verified = Boolean(verification?.found && !verification.isSelf);
   const hasEmail = email.trim().includes("@");
   const stateClass = verified
@@ -1266,71 +1275,28 @@ function RecipientGuard({
         <div className="mt-3 grid gap-2 text-xs font-semibold text-black/55 dark:text-white/60">
           <p>{verification.message}</p>
           {verification.authProviders.length > 0 && <p>Sign-in method: {verification.authProviders.join(", ")}</p>}
-          {provider && (
-            <p>
-              {provider.name}: {provider.enabled ? "available for compliant claim flow" : provider.availability}
-            </p>
-          )}
         </div>
       )}
     </div>
   );
 }
 
-function ProviderPicker({
-  providerKey,
-  setProviderKey,
-  balance,
+function PrimaryButton({
+  label,
+  icon,
+  onClick,
+  disabled = false,
 }: {
-  providerKey: ProviderKey;
-  setProviderKey: (value: ProviderKey) => void;
-  balance: number;
+  label: string;
+  icon: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
 }) {
-  return (
-    <div className="rounded-lg border border-black/10 bg-white p-3 dark:border-white/10 dark:bg-white/10">
-      <div className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-black/40 dark:text-white/40">
-        <Sparkles size={14} />
-        Provider
-      </div>
-      <div className="grid gap-2">
-        {aiProviders.map((provider) => {
-          const selected = provider.key === providerKey;
-          const disabled = !provider.enabled;
-
-          return (
-            <button
-              key={provider.key}
-              disabled={disabled}
-              onClick={() => setProviderKey(provider.key)}
-              className={`flex items-center gap-3 rounded-lg border p-3 text-left transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45 ${
-                selected
-                  ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-                  : "border-black/10 bg-white dark:border-white/10 dark:bg-white/10"
-              }`}
-            >
-              <ProviderLogo provider={provider} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-black">{provider.name}</span>
-                <span className={`block truncate text-xs font-semibold ${selected ? "text-white/60 dark:text-black/55" : "text-black/45 dark:text-white/45"}`}>
-                  {formatCredits(balance)} {CREDIT_SYMBOL} ≈ {formatProviderEquivalent(balance, provider)}
-                </span>
-                {disabled && (
-                  <span className="mt-1 block text-xs font-black text-black/35 dark:text-white/35">Disabled for now</span>
-                )}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function PrimaryButton({ label, icon, onClick }: { label: string; icon: React.ReactNode; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-mint text-base font-black text-black transition active:scale-[0.98]"
+      disabled={disabled}
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-mint text-base font-black text-black transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
     >
       {icon}
       {label}

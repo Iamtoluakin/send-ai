@@ -2,48 +2,70 @@ import { Prisma, LedgerEntryType, PaymentStatus, TransferStatus } from "@prisma/
 import { prisma } from "@/lib/prisma";
 
 function assertPositiveCredits(amountCredits: number) {
-  if (!Number.isInteger(amountCredits) || amountCredits <= 0) {
+  if (!Number.isSafeInteger(amountCredits) || amountCredits <= 0 || amountCredits > 2_147_483_647) {
     throw new Error("Credits must be a positive integer.");
   }
 }
 
 export async function createTransfer(input: {
   senderId: string;
-  recipientUsername: string;
+  recipientEmail?: string;
+  recipientUsername?: string;
   amountCredits: number;
   note?: string;
   idempotencyKey: string;
 }) {
   assertPositiveCredits(input.amountCredits);
+  const note = input.note?.trim() || null;
 
   return prisma.$transaction(async (tx) => {
-    const existing = await tx.transfer.findUnique({
-      where: { idempotencyKey: input.idempotencyKey },
-    });
+    const recipient = input.recipientEmail
+      ? await tx.user.findFirst({
+          where: { email: { equals: input.recipientEmail.trim(), mode: "insensitive" } },
+          select: { id: true },
+        })
+      : input.recipientUsername
+        ? await tx.user.findUnique({
+            where: { username: input.recipientUsername.replace(/^@/, "").trim().toLowerCase() },
+            select: { id: true },
+          })
+        : null;
 
-    if (existing) {
-      return existing;
+    if (!recipient) {
+      throw new Error("No send -AI account was found for that recipient.");
     }
-
-    const recipient = await tx.user.findUniqueOrThrow({
-      where: { username: input.recipientUsername },
-      select: { id: true },
-    });
 
     if (recipient.id === input.senderId) {
       throw new Error("Cannot send credits to yourself.");
     }
 
-    const senderWallet = await tx.wallet.findUniqueOrThrow({
-      where: { userId: input.senderId },
+    const existing = await tx.transfer.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+      include: { recipient: { select: { username: true, name: true, email: true } } },
     });
 
-    if (senderWallet.balanceCredits < input.amountCredits) {
-      throw new Error("Insufficient sAI credits.");
+    if (existing) {
+      if (
+        existing.senderId !== input.senderId ||
+        existing.recipientId !== recipient.id ||
+        existing.amountCredits !== input.amountCredits ||
+        (existing.note ?? null) !== note
+      ) {
+        throw new Error("This transfer retry does not match the original request.");
+      }
+
+      return existing;
     }
 
-    const recipientWallet = await tx.wallet.findUniqueOrThrow({
+    const senderWallet = await tx.wallet.upsert({
+      where: { userId: input.senderId },
+      update: {},
+      create: { userId: input.senderId },
+    });
+    const recipientWallet = await tx.wallet.upsert({
       where: { userId: recipient.id },
+      update: {},
+      create: { userId: recipient.id },
     });
 
     const transfer = await tx.transfer.create({
@@ -51,21 +73,24 @@ export async function createTransfer(input: {
         senderId: input.senderId,
         recipientId: recipient.id,
         amountCredits: input.amountCredits,
-        note: input.note,
+        note,
         status: TransferStatus.COMPLETED,
         idempotencyKey: input.idempotencyKey,
         completedAt: new Date(),
       },
+      include: { recipient: { select: { username: true, name: true, email: true } } },
     });
 
-    const debitedSender = await tx.wallet.update({
-      where: { id: senderWallet.id },
+    const debit = await tx.wallet.updateMany({
+      where: { id: senderWallet.id, balanceCredits: { gte: input.amountCredits } },
       data: { balanceCredits: { decrement: input.amountCredits } },
     });
 
-    if (debitedSender.balanceCredits < 0) {
-      throw new Error("Transfer would create a negative balance.");
+    if (debit.count !== 1) {
+      throw new Error("Insufficient sAI credits.");
     }
+
+    const debitedSender = await tx.wallet.findUniqueOrThrow({ where: { id: senderWallet.id } });
 
     const creditedRecipient = await tx.wallet.update({
       where: { id: recipientWallet.id },

@@ -116,7 +116,7 @@ Implemented API routes:
 - `POST /api/buy/checkout` creates a Stripe Checkout Session for universal sAI credits.
 - `POST /api/stripe/webhook` verifies Stripe signatures and credits the wallet ledger after payment.
 - `GET /api/wallet` returns the authenticated user's universal sAI balance.
-- `POST /api/send` atomically transfers sAI credits to another username.
+- `POST /api/send` atomically transfers sAI credits to another registered user by username or email.
 - `POST /api/claims` reserves sender sAI and creates an email-based provider claim.
 - `GET /api/claims/[token]` returns public-safe claim details for the recipient claim page.
 - `POST /api/claims/[token]/accept` records recipient authorization for provider fulfillment.
