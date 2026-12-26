@@ -43,6 +43,7 @@ import type { StaticImageData } from "next/image";
 type Flow = "send" | "request" | "buy" | "use" | "receive" | null;
 type Tab = "home" | "activity" | "send" | "profile";
 type BuyStep = "amount" | "review" | "success";
+type BuyPaymentProvider = "stripe" | "paystack";
 type TransferResult = {
   amountCredits: number;
   recipientLabel: string;
@@ -95,11 +96,19 @@ export function DashboardClient({
   activity,
   username,
   signOutAction,
+  stripeEnabled,
+  paystackEnabled,
+  paystackNgnPerUsd,
+  purchaseStatus,
 }: {
   initialBalance: number;
   activity: ActivityItem[];
   username: string;
   signOutAction: () => Promise<void>;
+  stripeEnabled: boolean;
+  paystackEnabled: boolean;
+  paystackNgnPerUsd: number | null;
+  purchaseStatus?: string;
 }) {
   const router = useRouter();
   const [dark, setDark] = useState(false);
@@ -109,6 +118,7 @@ export function DashboardClient({
   const [recipientEmail, setRecipientEmail] = useState("");
   const [note, setNote] = useState("");
   const [buyAmount, setBuyAmount] = useState(25);
+  const [buyPaymentProvider, setBuyPaymentProvider] = useState<BuyPaymentProvider>(stripeEnabled ? "stripe" : "paystack");
   const [buyStep, setBuyStep] = useState<BuyStep>("amount");
   const [confirming, setConfirming] = useState(false);
   const [transferResult, setTransferResult] = useState<TransferResult | null>(null);
@@ -307,6 +317,14 @@ export function DashboardClient({
     <main className={dark ? "dark" : ""}>
       <div className="min-h-screen bg-[#f7f8fa] text-ink transition-colors duration-200 dark:bg-[#101214] dark:text-white">
         <div className="mx-auto flex min-h-screen w-full max-w-[430px] flex-col px-4 pb-24 pt-4">
+          {purchaseStatus && ["processing", "confirmed", "failed", "cancelled"].includes(purchaseStatus) && (
+            <div className={`mb-4 rounded-lg border p-3 text-sm font-bold ${purchaseStatus === "failed" ? "border-ember/30 bg-ember/10 text-ember" : "border-black/10 bg-white dark:border-white/10 dark:bg-white/10"}`}>
+              {purchaseStatus === "confirmed" && "Payment confirmed. Your sAI wallet has been updated."}
+              {purchaseStatus === "processing" && "Payment submitted. Your sAI wallet updates after provider confirmation."}
+              {purchaseStatus === "failed" && "Payment was not completed. No sAI credits were added."}
+              {purchaseStatus === "cancelled" && "Checkout was cancelled. No sAI credits were added."}
+            </div>
+          )}
           <header className="flex items-center justify-between">
             <button
               className="flex items-center gap-3 rounded-lg px-1 py-1 text-left transition active:scale-[0.98]"
@@ -504,6 +522,11 @@ export function DashboardClient({
             setNote={handleNoteChange}
             buyAmount={buyAmount}
             setBuyAmount={setBuyAmount}
+            buyPaymentProvider={buyPaymentProvider}
+            setBuyPaymentProvider={setBuyPaymentProvider}
+            stripeEnabled={stripeEnabled}
+            paystackEnabled={paystackEnabled}
+            paystackNgnPerUsd={paystackNgnPerUsd}
             buyStep={buyStep}
             setBuyStep={setBuyStep}
             creditsFromPurchase={creditsFromPurchase}
@@ -720,6 +743,11 @@ function BuyFlow({
   setBuyStep,
   buyAmount,
   setBuyAmount,
+  buyPaymentProvider,
+  setBuyPaymentProvider,
+  stripeEnabled,
+  paystackEnabled,
+  paystackNgnPerUsd,
   creditsFromPurchase,
   selectedProviderKey,
   setSelectedProviderKey,
@@ -729,6 +757,11 @@ function BuyFlow({
   setBuyStep: (value: BuyStep) => void;
   buyAmount: number;
   setBuyAmount: (value: number) => void;
+  buyPaymentProvider: BuyPaymentProvider;
+  setBuyPaymentProvider: (value: BuyPaymentProvider) => void;
+  stripeEnabled: boolean;
+  paystackEnabled: boolean;
+  paystackNgnPerUsd: number | null;
   creditsFromPurchase: number;
   selectedProviderKey: ProviderKey;
   setSelectedProviderKey: (value: ProviderKey) => void;
@@ -771,7 +804,7 @@ function BuyFlow({
                 value={String(buyAmount)}
                 onChange={(event) => {
                   const nextAmount = Number(event.target.value.replace(/\D/g, ""));
-                  setBuyAmount(nextAmount > 0 ? nextAmount : 1);
+                  setBuyAmount(nextAmount > 0 ? Math.min(nextAmount, 5000) : 1);
                 }}
                 className="min-w-0 flex-1 border-0 bg-transparent text-xl font-black outline-none"
                 aria-label="Custom purchase amount"
@@ -795,13 +828,27 @@ function BuyFlow({
           selectedProviderKey={selectedProviderKey}
           onSelectProvider={setSelectedProviderKey}
         />
-        <PrimaryButton label="Continue" onClick={() => setBuyStep("review")} icon={<ChevronRight size={19} />} />
+        <div className="grid gap-2">
+          <p className="text-xs font-black uppercase tracking-[0.12em] text-black/40 dark:text-white/40">Payment method</p>
+          {stripeEnabled && (
+            <button type="button" onClick={() => setBuyPaymentProvider("stripe")} className={`rounded-lg border p-3 text-left ${buyPaymentProvider === "stripe" ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black" : "border-black/10 bg-white dark:border-white/10 dark:bg-white/10"}`}>
+              <span className="block font-black">Card or U.S. bank</span><span className="text-xs font-semibold opacity-65">Stripe checkout · USD</span>
+            </button>
+          )}
+          {paystackEnabled && (
+            <button type="button" onClick={() => setBuyPaymentProvider("paystack")} className={`rounded-lg border p-3 text-left ${buyPaymentProvider === "paystack" ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black" : "border-black/10 bg-white dark:border-white/10 dark:bg-white/10"}`}>
+              <span className="block font-black">Nigeria · Paystack</span><span className="text-xs font-semibold opacity-65">Pay in NGN · estimated ₦{Math.round(buyAmount * (paystackNgnPerUsd ?? 0)).toLocaleString("en-NG")}</span>
+            </button>
+          )}
+          {!stripeEnabled && !paystackEnabled && <p className="rounded-lg border border-ember/30 bg-ember/10 p-3 text-sm font-bold text-ember">Payments are not configured on this server yet.</p>}
+        </div>
+        <PrimaryButton label="Continue" onClick={() => setBuyStep("review")} icon={<ChevronRight size={19} />} disabled={!stripeEnabled && !paystackEnabled} />
       </div>
     );
   }
 
   async function startCheckout() {
-    const response = await fetch("/api/buy/checkout", {
+    const response = await fetch(buyPaymentProvider === "stripe" ? "/api/buy/checkout" : "/api/buy/paystack", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ dollars: buyAmount }),
@@ -822,19 +869,19 @@ function BuyFlow({
         <div className="rounded-lg border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-white/10">
           <h3 className="text-xl font-black">Review purchase</h3>
           <p className="mt-1 text-sm font-bold text-black/45 dark:text-white/45">Universal sAI credits</p>
-          <ReviewRow label="Purchase amount" value={`$${buyAmount.toFixed(2)}`} />
+          <ReviewRow label="Purchase value" value={`$${buyAmount.toFixed(2)}`} />
           <ReviewRow label="sAI credits" value={`${formatCredits(creditsFromPurchase)} ${CREDIT_SYMBOL}`} />
           <ReviewRow label="OpenAI equivalent" value={formatProviderEquivalent(creditsFromPurchase, supportedProviders[0])} />
-          <ReviewRow label="Payment" value="Stripe Checkout" />
-          <ReviewRow label="Fees" value="$0.00" />
+          <ReviewRow label="Payment" value={buyPaymentProvider === "stripe" ? "Stripe · USD" : "Paystack · NGN"} />
+          {buyPaymentProvider === "paystack" && <ReviewRow label="Estimated charge" value={`₦${Math.round(buyAmount * (paystackNgnPerUsd ?? 0)).toLocaleString("en-NG")}`} />}
           <div className="mt-4 border-t border-black/10 pt-4 dark:border-white/10">
-            <ReviewRow label="Total" value={`$${buyAmount.toFixed(2)}`} strong />
+            <ReviewRow label="Total" value={buyPaymentProvider === "stripe" ? `$${buyAmount.toFixed(2)}` : `₦${Math.round(buyAmount * (paystackNgnPerUsd ?? 0)).toLocaleString("en-NG")}`} strong />
           </div>
         </div>
         <p className="rounded-lg border border-black/10 bg-white p-3 text-sm font-semibold text-black/55 dark:border-white/10 dark:bg-white/10 dark:text-white/55">
-          sAI credits are added only after Stripe confirms payment on the server.
+          sAI credits are added only after {buyPaymentProvider === "stripe" ? "Stripe" : "Paystack"} confirms payment on the server. The NGN amount is an estimate; checkout shows the final charge.
         </p>
-        <PrimaryButton label="Buy now" onClick={startCheckout} icon={<CreditCard size={19} />} />
+        <PrimaryButton label="Buy now" onClick={startCheckout} icon={buyPaymentProvider === "stripe" ? <CreditCard size={19} /> : <Landmark size={19} />} />
       </div>
     );
   }
@@ -924,6 +971,11 @@ function FlowSheet(props: {
   setNote: (value: string) => void;
   buyAmount: number;
   setBuyAmount: (value: number) => void;
+  buyPaymentProvider: BuyPaymentProvider;
+  setBuyPaymentProvider: (value: BuyPaymentProvider) => void;
+  stripeEnabled: boolean;
+  paystackEnabled: boolean;
+  paystackNgnPerUsd: number | null;
   buyStep: BuyStep;
   setBuyStep: (value: BuyStep) => void;
   creditsFromPurchase: number;
@@ -956,6 +1008,11 @@ function FlowSheet(props: {
     setNote,
     buyAmount,
     setBuyAmount,
+    buyPaymentProvider,
+    setBuyPaymentProvider,
+    stripeEnabled,
+    paystackEnabled,
+    paystackNgnPerUsd,
     buyStep,
     setBuyStep,
     creditsFromPurchase,
@@ -1124,6 +1181,11 @@ function FlowSheet(props: {
             setBuyStep={setBuyStep}
             buyAmount={buyAmount}
             setBuyAmount={setBuyAmount}
+            buyPaymentProvider={buyPaymentProvider}
+            setBuyPaymentProvider={setBuyPaymentProvider}
+            stripeEnabled={stripeEnabled}
+            paystackEnabled={paystackEnabled}
+            paystackNgnPerUsd={paystackNgnPerUsd}
             creditsFromPurchase={creditsFromPurchase}
             selectedProviderKey={selectedProviderKey}
             setSelectedProviderKey={setSelectedProviderKey}

@@ -124,7 +124,10 @@ export async function createTransfer(input: {
 
 export async function creditVerifiedPurchase(input: {
   userId: string;
-  stripePaymentIntentId: string;
+  provider: string;
+  providerReference: string;
+  currency: string;
+  amountMinor: number;
   dollars: number;
   amountCredits: number;
   idempotencyKey: string;
@@ -136,6 +139,19 @@ export async function creditVerifiedPurchase(input: {
       where: { idempotencyKey: input.idempotencyKey },
       include: { ledgerEntry: true },
     });
+
+    if (
+      existing &&
+      (existing.userId !== input.userId ||
+        existing.provider !== input.provider ||
+        existing.providerReference !== input.providerReference ||
+        existing.currency !== input.currency ||
+        existing.amountMinor !== input.amountMinor ||
+        existing.dollars !== input.dollars ||
+        existing.amountCredits !== input.amountCredits)
+    ) {
+      throw new Error("Payment confirmation does not match the original purchase.");
+    }
 
     if (existing?.status === PaymentStatus.VERIFIED) {
       return existing;
@@ -153,7 +169,10 @@ export async function creditVerifiedPurchase(input: {
       },
       create: {
         userId: input.userId,
-        stripePaymentIntentId: input.stripePaymentIntentId,
+        provider: input.provider,
+        providerReference: input.providerReference,
+        currency: input.currency,
+        amountMinor: input.amountMinor,
         dollars: input.dollars,
         amountCredits: input.amountCredits,
         status: PaymentStatus.VERIFIED,
@@ -180,6 +199,59 @@ export async function creditVerifiedPurchase(input: {
 
     return paymentIntent;
   }, txOptions);
+}
+
+export async function recordPendingPurchase(input: {
+  userId: string;
+  provider: string;
+  providerReference: string;
+  currency: string;
+  amountMinor: number;
+  dollars: number;
+  amountCredits: number;
+  idempotencyKey: string;
+}) {
+  assertPositiveCredits(input.amountCredits);
+
+  const existing = await prisma.paymentIntent.findUnique({
+    where: { idempotencyKey: input.idempotencyKey },
+  });
+
+  if (existing) {
+    if (
+      existing.userId !== input.userId ||
+      existing.provider !== input.provider ||
+      existing.providerReference !== input.providerReference ||
+      existing.currency !== input.currency ||
+      existing.amountMinor !== input.amountMinor ||
+      existing.dollars !== input.dollars ||
+      existing.amountCredits !== input.amountCredits
+    ) {
+      throw new Error("Purchase retry does not match the original payment.");
+    }
+    return existing;
+  }
+
+  return prisma.paymentIntent.create({
+    data: {
+      userId: input.userId,
+      provider: input.provider,
+      providerReference: input.providerReference,
+      currency: input.currency,
+      amountMinor: input.amountMinor,
+      dollars: input.dollars,
+      amountCredits: input.amountCredits,
+      status: PaymentStatus.PENDING,
+      idempotencyKey: input.idempotencyKey,
+    },
+  });
+}
+
+export async function markPendingPurchaseFailed(idempotencyKey: string) {
+  return prisma.paymentIntent.updateMany({
+    where: { idempotencyKey, status: PaymentStatus.PENDING },
+    data: { status: PaymentStatus.FAILED },
+  });
 }
 
 const txOptions = {

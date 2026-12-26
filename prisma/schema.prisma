@@ -137,7 +137,11 @@ model PaymentIntent {
   id                    String        @id @default(cuid())
   userId                String
   user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  stripePaymentIntentId String        @unique
+  stripePaymentIntentId String?       @unique
+  provider              String        @default("stripe")
+  providerReference     String        @unique
+  currency              String        @default("USD")
+  amountMinor           Int
   dollars               Int
   amountCredits         Int
   status                PaymentStatus @default(PENDING)

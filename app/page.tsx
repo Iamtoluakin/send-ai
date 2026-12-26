@@ -22,7 +22,9 @@ function describeLedgerEntry(entry: LedgerEntryWithRelations): ActivityItem {
       kind: "buy",
       amount,
       title: "Purchased",
-      detail: entry.paymentIntent ? "Stripe verified · $" + entry.paymentIntent.dollars.toFixed(2) : fallbackDetail,
+      detail: entry.paymentIntent
+        ? `${entry.paymentIntent.provider === "paystack" ? "Paystack verified" : "Stripe verified"} · ${entry.paymentIntent.currency === "NGN" ? "₦" + (entry.paymentIntent.amountMinor / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "$" + entry.paymentIntent.dollars.toFixed(2)}`
+        : fallbackDetail,
     };
   }
 
@@ -94,8 +96,9 @@ async function signOutAction() {
   await signOut({ redirectTo: "/" });
 }
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ purchase?: string }> }) {
   const session = await auth();
+  const { purchase } = await searchParams;
 
   if (!session?.user?.id) {
     return <LoginPage />;
@@ -109,5 +112,9 @@ export default async function HomePage() {
   const username = user?.username ?? user?.email?.split("@")[0] ?? "user";
   const activity = wallet.ledgerEntries.map((entry) => describeLedgerEntry(entry));
 
-  return <DashboardClient initialBalance={wallet.balanceCredits} activity={activity} username={username} signOutAction={signOutAction} />;
+  const stripeEnabled = Boolean(process.env.STRIPE_SECRET_KEY?.trim());
+  const paystackNgnPerUsd = Number(process.env.PAYSTACK_NGN_PER_USD);
+  const paystackEnabled = Boolean(process.env.PAYSTACK_SECRET_KEY?.trim() && Number.isFinite(paystackNgnPerUsd) && paystackNgnPerUsd > 0);
+
+  return <DashboardClient initialBalance={wallet.balanceCredits} activity={activity} username={username} signOutAction={signOutAction} stripeEnabled={stripeEnabled} paystackEnabled={paystackEnabled} paystackNgnPerUsd={paystackEnabled ? paystackNgnPerUsd : null} purchaseStatus={purchase} />;
 }

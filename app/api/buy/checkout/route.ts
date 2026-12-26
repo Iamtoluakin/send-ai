@@ -3,8 +3,6 @@ import { auth } from "@/auth";
 import { dollarsToCredits } from "@/lib/credits";
 import { getStripe } from "@/lib/stripe";
 
-const allowedDollarAmounts = new Set([5, 10, 20, 50, 100]);
-
 export async function POST(request: Request) {
   const session = await auth();
 
@@ -15,8 +13,8 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { dollars?: number } | null;
   const dollars = Number(body?.dollars);
 
-  if (!Number.isInteger(dollars) || dollars <= 0 || (!allowedDollarAmounts.has(dollars) && dollars < 1)) {
-    return NextResponse.json({ error: "Invalid purchase amount" }, { status: 400 });
+  if (!Number.isSafeInteger(dollars) || dollars < 1 || dollars > 5000) {
+    return NextResponse.json({ error: "Choose a purchase amount between $1 and $5,000." }, { status: 400 });
   }
 
   const amountCredits = dollarsToCredits(dollars);
@@ -26,9 +24,16 @@ export async function POST(request: Request) {
 
   const checkoutSession = await stripe.checkout.sessions.create({
     mode: "payment",
-    payment_method_types: ["card"],
     client_reference_id: session.user.id,
-    success_url: `${appUrl}/?purchase=success`,
+    payment_method_types: ["card", "us_bank_account"],
+    payment_method_options: {
+      us_bank_account: {
+        financial_connections: {
+          permissions: ["payment_method"],
+        },
+      },
+    },
+    success_url: `${appUrl}/?purchase=processing`,
     cancel_url: `${appUrl}/?purchase=cancelled`,
     metadata: {
       userId: session.user.id,

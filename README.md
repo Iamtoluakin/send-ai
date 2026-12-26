@@ -111,10 +111,32 @@ Set:
 
 Only credit wallets from a verified server-side Stripe webhook. The frontend should never mutate balances directly.
 
+The Stripe Checkout flow accepts cards and U.S. bank accounts through Stripe Financial Connections. Configure the webhook to send `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed` to the endpoint below. Bank payments can take time to settle; the app credits sAI only after Stripe confirms payment.
+
+## Paystack Setup (Nigeria)
+
+Set:
+
+- `PAYSTACK_SECRET_KEY`
+- `PAYSTACK_NGN_PER_USD` to the NGN per USD rate your business has approved for checkout pricing
+
+The app uses that configured rate to show and initialize NGN purchases. Set and update it deliberately; the app does not fetch or hard-code a live FX rate. Paystack displays the final charge at checkout. Configure the Paystack webhook URL below and subscribe to `charge.success` (and optionally `charge.failed`). Both the webhook and browser return verify the transaction with Paystack before any wallet credits are added.
+
+Paystack dashboard webhook endpoint:
+
+```text
+https://www.sendaicredits.com/api/paystack/webhook
+```
+
+Paystack checkout requires the signed-in user's email address. The API secret stays server-side.
+
 Implemented API routes:
 
 - `POST /api/buy/checkout` creates a Stripe Checkout Session for universal sAI credits.
+- `POST /api/buy/paystack` initializes a Paystack NGN transaction for universal sAI credits.
+- `GET /api/buy/paystack/callback` verifies Paystack's browser return before crediting the wallet ledger.
 - `POST /api/stripe/webhook` verifies Stripe signatures and credits the wallet ledger after payment.
+- `POST /api/paystack/webhook` validates Paystack signatures and verifies transactions before crediting the wallet ledger.
 - `GET /api/wallet` returns the authenticated user's universal sAI balance.
 - `POST /api/send` atomically transfers sAI credits to another registered user by username or email.
 - `POST /api/claims` reserves sender sAI and creates an email-based provider claim.
