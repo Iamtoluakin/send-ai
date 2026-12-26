@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/LogoMark";
 
 const errorMessages: Record<string, string> = {
   Configuration:
-    "Sign-in is not configured on this server. Add valid Google OAuth credentials or complete email SMTP settings, then restart or redeploy the app.",
+    "The sign-in service could not complete your request. Please try again shortly. If this keeps happening, the app administrator should check the account database connection and sign-in provider settings.",
   AccessDenied:
     "This sign-in was not allowed. Check that you used an account permitted by the identity provider.",
   Verification:
